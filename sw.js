@@ -43,8 +43,38 @@ self.addEventListener('activate', (event) => {
             if (self.registration.navigationPreload) {
                 return self.registration.navigationPreload.enable();
             }
+        }).then(() => {
+            return pulseDatabaseClusters();
         })
     );
+});
+
+// =======================================================================
+// DATABASE CLUSTER KEEP-ALIVE PULSE
+// =======================================================================
+const DB_PING_TARGET = 'https://mznzvxwzugimqzhhdnae.supabase.co/rest/v1/site_settings?select=is_maintenance_mode&limit=1';
+const DB_PING_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im16bnp2eHd6dWdpbXF6aGhkbmFlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU5ODkzNjksImV4cCI6MjEwMTU2NTM2OX0.AL0sY92IZeP_vSyqYRoKoKkE3oMPvNYukNU3uNbJhWs';
+
+async function pulseDatabaseClusters() {
+    try {
+        await fetch(DB_PING_TARGET, {
+            method: 'GET',
+            headers: {
+                'apikey': DB_PING_KEY,
+                'Cache-Control': 'no-cache'
+            }
+        });
+        console.log('[Service Worker] Database keep-alive pulse executed successfully');
+    } catch (e) {
+        // Silent recovery
+    }
+}
+
+// Receive keep-alive triggers from web clients
+self.addEventListener('message', (event) => {
+    if (event.data === 'PING_DB') {
+        event.waitUntil(pulseDatabaseClusters());
+    }
 });
 
 // Fetch Event - Advanced Routing Strategy
