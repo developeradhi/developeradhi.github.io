@@ -1,0 +1,31 @@
+# Adarsh B A - Engineering Portfolio
+
+> Personal portfolio and systems engineering showcase of Adarsh B A, Full-Stack Software Engineer.
+> Main website: https://adhi.is-a.dev
+> Engineering Journal / Blog: https://blog.adhi.is-a.dev
+> GitHub: https://github.com/developeradhi
+> LinkedIn: https://linkedin.com/in/developeradhi
+> Email: contact@adhi.is-a.dev
+
+## Core Specializations
+- Full-Stack Web Architecture (Next.js, React, Node.js, Express)
+- Relational & Distributed Databases (PostgreSQL, Supabase, Prisma ORM, MongoDB)
+- Systems Reliability, Offline Resilience, Role-Based Access Control (RBAC)
+- Real-Time Web Technologies (WebSockets, WebRTC, Service Workers)
+
+## Key Projects
+- **SuperPOS Pro** (https://smarttrolleyapp.vercel.app): High-performance Point of Sale (POS) and inventory management web app with dynamic UPI QR generation, printable receipts, and RBAC analytics.
+- **Sri Basaveswara School ERP** (https://rootnode-rebels.cc.cd/sribasaveswaraschool/): School Resource Planning system automating student registration, academic dashboards, and administrative records.
+- **RootNode Mail**: Zero-latency enterprise email client featuring custom webhook processing, Google Apps Script serverless backend, and Quill.js rich text editor.
+- **Adarsh Engineering Journal** (https://blog.adhi.is-a.dev): Technical publication focused on scalable system architecture and edge compute.
+
+## Education & Academic Background
+- B.E. in Computer Engineering (2025 - 2029 Expected), Bapuji Institute of Engineering and Technology (BIET), Davanagere, Karnataka, India.
+- Recognized by Google as a Developer Program Premium Member with 9 official developer badges.
+
+## Verified Certifications
+- AWS Certified Cloud Practitioner & Fundamentals of ML/AI (Amazon Web Services)
+- Gemini Enterprise Application & Agent Ready (Google)
+- SQL Advanced & Python Basic (HackerRank)
+- Quantum Computing (C-DAC)
+- Artificial Intelligence Foundation (Infosys Springboard)

@@ -1,4 +1,36 @@
+# Global Web Crawlers
 User-agent: *
 Allow: /
+Disallow: /status.html
 
+# AI Search & Large Language Model Crawlers
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+User-agent: cohere-ai
+Allow: /
+
+# Sitemaps & AI Context
 Sitemap: https://adhi.is-a.dev/sitemap.xml
+# AI Manifest: https://adhi.is-a.dev/llms.txt
