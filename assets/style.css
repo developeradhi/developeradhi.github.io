@@ -1302,40 +1302,114 @@ body {
 @media (max-width: 768px) {
     body {
         cursor: default; /* Disable trailing cursor physics on low viewport */
+        overflow-x: hidden;
     }
     
-    .cursor-dot, .cursor-glow {
-        display: none;
+    .cursor-dot, .cursor-glow, #cursor-spotlight {
+        display: none !important;
     }
     
+    .navbar {
+        padding: 0.6rem 1rem;
+    }
+
     .nav-links-wrapper {
         display: flex;
         overflow-x: auto;
-        gap: 1.5rem;
-        max-width: 65vw;
+        gap: 1.2rem;
+        max-width: 60vw;
         -webkit-overflow-scrolling: touch;
         scrollbar-width: none;
+        padding: 4px 0;
     }
     .nav-links-wrapper::-webkit-scrollbar {
         display: none;
     }
+
+    .nav-link {
+        font-size: 0.8rem;
+        white-space: nowrap;
+        padding: 6px 10px;
+    }
+
+    .hero-section {
+        padding-top: 100px;
+        padding-bottom: 40px;
+    }
     
     .hero-title {
-        font-size: 2.3rem;
+        font-size: clamp(2rem, 7vw, 2.75rem);
+        line-height: 1.15;
+    }
+
+    .hero-description {
+        font-size: 0.95rem;
+        line-height: 1.6;
+    }
+
+    .hero-cta {
+        flex-direction: column;
+        width: 100%;
+        gap: 10px;
+    }
+    .hero-cta .btn {
+        width: 100%;
+        justify-content: center;
+        text-align: center;
+        min-height: 48px;
+    }
+
+    .achievement-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+    .achievement-box {
+        padding: 1.2rem 1rem;
+    }
+    .achievement-box h2 {
+        font-size: 1.75rem;
+    }
+    
+    .featured-project-card {
+        padding: 1.5rem 1.25rem;
+        border-radius: 16px;
+    }
+    .featured-project-card .project-actions {
+        flex-direction: column;
+        width: 100%;
+    }
+    .featured-project-card .project-actions .btn-action {
+        width: 100%;
+        justify-content: center;
+        min-height: 44px;
+    }
+    .mock-dashboard {
+        max-width: 100%;
+        overflow-x: auto;
+    }
+    .mock-dashboard .dash-sidebar {
+        display: none;
     }
     
     .projects-grid {
         grid-template-columns: 1fr;
+        gap: 16px;
+    }
+    .project-card {
+        padding: 1.5rem !important;
     }
     
     .cred-row {
         grid-template-columns: 1fr;
         gap: 1rem;
-        padding: 1.5rem;
+        padding: 1.25rem;
     }
     
     .verify-btn {
         justify-self: flex-start;
+        min-height: 42px;
+        width: 100%;
+        justify-content: center;
     }
     
     .secret-trigger {
@@ -1375,6 +1449,26 @@ body {
         white-space: normal;
     }
     .footer-links {
+        justify-content: center;
+    }
+
+    .modal-content {
+        width: 95% !important;
+        padding: 1.5rem 1rem !important;
+        max-height: 90vh !important;
+    }
+    .modal-details-table {
+        display: block;
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    .modal-header-actions {
+        flex-direction: column;
+        width: 100%;
+    }
+    .modal-header-actions .btn-action {
+        width: 100%;
         justify-content: center;
     }
 }

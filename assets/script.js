@@ -1732,3 +1732,198 @@ if (typeof supabase !== 'undefined') {
     personalVisits++;
     localStorage.setItem('personalVisits', personalVisits);
 }
+
+// --- LIVE GITHUB PROJECTS SYNCHRONIZATION ---
+async function initLiveGitHubProjects() {
+    const grid = document.getElementById('github-live-projects');
+    if (!grid) return;
+
+    const fallbackProjects = [
+        {
+            name: "vote-sys",
+            title: "Online Voting System",
+            description: "Secure digital voting architecture featuring cryptographic voter verification, tamper-evident ballots, and real-time dashboard analytics.",
+            language: "Python",
+            stars: 1,
+            html_url: "https://github.com/developeradhi/vote-sys",
+            homepage: "https://online-vote-sys.vercel.app/"
+        },
+        {
+            name: "namma-brew",
+            title: "Namma Brew",
+            description: "High-performance artisanal coffee ordering and brew configuration platform with dynamic cart management and mobile-optimized ordering flow.",
+            language: "TypeScript",
+            stars: 1,
+            html_url: "https://github.com/developeradhi/namma-brew",
+            homepage: "https://adhi.is-a.dev/namma-brew/"
+        },
+        {
+            name: "ai-crop-doctor",
+            title: "AI Crop Doctor",
+            description: "Agricultural diagnostic platform built for the Alpha Connects Hackathon, using computer vision models to detect crop pathologies and recommend treatments.",
+            language: "TypeScript",
+            stars: 1,
+            html_url: "https://github.com/developeradhi/ai-crop-doctor",
+            homepage: ""
+        },
+        {
+            name: "sovergien-ai",
+            title: "Sovereign AI",
+            description: "Autonomous agent system and local inference orchestration environment focused on data sovereignty and zero-leakage local workflows.",
+            language: "Python",
+            stars: 1,
+            html_url: "https://github.com/developeradhi/sovergien-ai",
+            homepage: ""
+        },
+        {
+            name: "flask-crypto-vault",
+            title: "Flask Crypto Vault",
+            description: "Zero-knowledge cryptographic key storage and encrypted secrets vault built with Python, AES-256 GCM encryption, and PBKDF2 key derivation.",
+            language: "Python",
+            stars: 1,
+            html_url: "https://github.com/developeradhi/flask-crypto-vault",
+            homepage: ""
+        },
+        {
+            name: "ultimate-security-suite",
+            title: "Ultimate Security Suite",
+            description: "Defensive telemetry, penetration testing automation, and network vulnerability assessment toolkit designed for DevSecOps pipelines.",
+            language: "Python",
+            stars: 1,
+            html_url: "https://github.com/developeradhi/ultimate-security-suite",
+            homepage: ""
+        },
+        {
+            name: "zerythous",
+            title: "Zerythous Platform",
+            description: "Modern cloud platform architecture built with high-throughput UI pipelines, custom animations, and cloud serverless hosting.",
+            language: "Next.js",
+            stars: 1,
+            html_url: "https://github.com/developeradhi/zerythous",
+            homepage: "https://zerythous.vercel.app"
+        },
+        {
+            name: "Ai-Resume-Builder",
+            title: "AI Resume Architect",
+            description: "Automated, ATS-compliant curriculum vitae generator with real-time markdown preview, export utilities, and AI-driven content refinement.",
+            language: "JavaScript",
+            stars: 1,
+            html_url: "https://github.com/developeradhi/Ai-Resume-Builder",
+            homepage: ""
+        }
+    ];
+
+    const langColors = {
+        'Python': '#3572A5',
+        'TypeScript': '#3178C6',
+        'JavaScript': '#F7DF1E',
+        'Next.js': '#818CF8',
+        'HTML': '#E34F26',
+        'CSS': '#563D7C'
+    };
+
+    const renderProjects = (projects) => {
+        grid.innerHTML = projects.map(proj => {
+            const lang = proj.language || 'Software';
+            const langColor = langColors[lang] || '#10B981';
+            const displayTitle = proj.title || proj.name.replace(/[-_]/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+            const desc = proj.description || 'Active software repository engineering solution and algorithmic implementation.';
+            const stars = proj.stars !== undefined ? proj.stars : (proj.stargazers_count || 0);
+            
+            const liveBtn = proj.homepage ? `
+                <a href="${proj.homepage}" target="_blank" rel="noopener noreferrer" class="btn-action solid" style="font-size: 0.8rem; padding: 7px 14px; text-decoration: none; border-radius: 8px;">
+                    <i data-feather="external-link" style="width: 14px; height: 14px;"></i> Live Demo
+                </a>
+            ` : '';
+
+            return `
+                <div class="project-card glass fade-in" data-tilt data-tilt-max="6" data-tilt-speed="400" style="display: flex; flex-direction: column; justify-content: space-between; padding: 2rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.02); backdrop-filter: blur(12px);">
+                    <div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                            <span style="font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; color: ${langColor}; display: flex; align-items: center; gap: 6px; letter-spacing: 0.05em; text-transform: uppercase;">
+                                <span style="width: 8px; height: 8px; border-radius: 50%; background: ${langColor}; display: inline-block;"></span>
+                                ${lang}
+                            </span>
+                            <div style="display: flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 0.8rem; color: #94a3b8;">
+                                <i data-feather="star" style="width: 14px; height: 14px; color: #eab308;"></i> ${stars}
+                            </div>
+                        </div>
+                        <h4 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 0.75rem; color: #f8fafc; letter-spacing: -0.01em;">
+                            ${displayTitle}
+                        </h4>
+                        <p style="color: #94a3b8; font-size: 0.88rem; line-height: 1.6; margin-bottom: 1.5rem;">
+                            ${desc}
+                        </p>
+                    </div>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: auto; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.06);">
+                        <a href="${proj.html_url}" target="_blank" rel="noopener noreferrer" class="btn-action" style="font-size: 0.8rem; padding: 7px 14px; text-decoration: none; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px;">
+                            <i data-feather="github" style="width: 14px; height: 14px;"></i> Source
+                        </a>
+                        ${liveBtn}
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        if (window.feather) feather.replace();
+        setTimeout(() => { if (window.feather) feather.replace(); }, 250);
+    };
+
+    // 1. Initial Render (Cache or Curated Fallback)
+    let rendered = false;
+    try {
+        const cached = localStorage.getItem('cached_live_repos');
+        if (cached) {
+            const parsed = JSON.parse(cached);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+                renderProjects(parsed);
+                rendered = true;
+            }
+        }
+    } catch(e) {}
+
+    if (!rendered) {
+        renderProjects(fallbackProjects);
+    }
+
+    // 2. Fetch Live Repositories from GitHub
+    try {
+        const response = await fetch('https://api.github.com/users/developeradhi/repos?sort=updated&per_page=20', {
+            headers: { 'Accept': 'application/vnd.github.v3+json' }
+        });
+
+        if (response.ok) {
+            const rawRepos = await response.json();
+            const liveProjects = rawRepos
+                .filter(r => !r.fork && r.name !== 'developeradhi' && r.name !== 'developeradhi.github.io')
+                .slice(0, 8)
+                .map(r => {
+                    const match = fallbackProjects.find(f => f.name.toLowerCase() === r.name.toLowerCase());
+                    return {
+                        name: r.name,
+                        title: match ? match.title : r.name.replace(/[-_]/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
+                        description: r.description || (match ? match.description : 'Open source engineering repository maintained by developeradhi.'),
+                        language: r.language || (match ? match.language : 'Code'),
+                        stars: r.stargazers_count,
+                        html_url: r.html_url,
+                        homepage: r.homepage || (match ? match.homepage : '')
+                    };
+                });
+
+            if (liveProjects.length > 0) {
+                renderProjects(liveProjects);
+                try {
+                    localStorage.setItem('cached_live_repos', JSON.stringify(liveProjects));
+                } catch(e) {}
+            }
+        }
+    } catch(err) {
+        console.warn("GitHub live repos fetch fallback active:", err);
+    }
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initLiveGitHubProjects);
+} else {
+    initLiveGitHubProjects();
+}
