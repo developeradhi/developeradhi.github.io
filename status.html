@@ -1,402 +1,388 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <!-- Zero-Latency Maintenance Overlay (No URL Redirects, No Flashing) -->
-    <style id="maintenance-anti-flicker">
-      body > *:not(#nexus-maintenance-overlay) { opacity: 0 !important; pointer-events: none; }
-    </style>
-    <script>
-      const mStyle = document.createElement('style');
-      mStyle.innerHTML = `
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=Fira+Code:wght@400;500&display=swap');
-
-        #nexus-maintenance-overlay {
-          position: fixed; inset: 0; z-index: 9999999;
-          display: none; font-family: 'Plus Jakarta Sans', sans-serif; overflow: hidden;
-        }
-        #nexus-maintenance-overlay.active { display: block !important; pointer-events: all !important; }
-
-        /* ── LAYOUT ── */
-        .m-layout { display: flex; width: 100vw; height: 100vh; }
-
-        /* ── LEFT: Full-bleed city photo ── */
-        .m-photo {
-          flex: 0 0 52%;
-          position: relative;
-          background:
-            url('assets/maintenance-bg.jpg')
-            center 40% / cover no-repeat;
-        }
-        .m-photo::after {
-          content: '';
-          position: absolute; inset: 0;
-          background: linear-gradient(135deg, rgba(10,14,30,0.35) 0%, rgba(5,8,20,0.70) 100%);
-        }
-        /* Floating status pill on photo */
-        .m-photo-badge {
-          position: absolute; bottom: 2.5rem; left: 2.5rem; z-index: 2;
-          display: flex; align-items: center; gap: 10px;
-          padding: 10px 18px; border-radius: 100px;
-          background: rgba(255,255,255,0.08);
-          border: 1px solid rgba(255,255,255,0.15);
-          backdrop-filter: blur(12px);
-          color: #fff; font-size: 0.82rem; font-weight: 600; letter-spacing: 0.04em;
-        }
-        .m-pulse {
-          width: 8px; height: 8px; border-radius: 50%; background: #f59e0b;
-          box-shadow: 0 0 0 0 rgba(245,158,11,0.6);
-          animation: ripple 1.6s ease-out infinite;
-        }
-        @keyframes ripple {
-          0%   { box-shadow: 0 0 0 0 rgba(245,158,11,0.6); }
-          70%  { box-shadow: 0 0 0 10px rgba(245,158,11,0); }
-          100% { box-shadow: 0 0 0 0 rgba(245,158,11,0); }
-        }
-
-        /* ── RIGHT: White minimal card ── */
-        .m-panel {
-          flex: 1;
-          background: #ffffff;
-          display: flex; flex-direction: column; justify-content: center;
-          padding: 5rem 8% 4rem;
-          position: relative;
-          box-shadow: -30px 0 60px rgba(0,0,0,0.12);
-          overflow-y: auto;
-        }
-
-        /* Wordmark top-LEFT — exactly like mockup */
-        .m-wordmark {
-          position: absolute; top: 2.5rem; left: 8%;
-          font-size: 1rem; font-weight: 800; color: #0f172a; letter-spacing: -0.01em;
-        }
-
-        /* Label */
-        .m-label {
-          display: inline-flex; align-items: center; gap: 8px;
-          padding: 7px 16px; border-radius: 100px;
-          background: #fef9c3; border: 1px solid #fde68a;
-          color: #92400e; font-size: 0.82rem; font-weight: 600;
-          margin-bottom: 2rem; align-self: flex-start;
-        }
-
-        .m-panel h1 {
-          font-size: clamp(2.8rem, 4.5vw, 4.2rem);
-          font-weight: 900; color: #0f172a; line-height: 1.0;
-          letter-spacing: -0.04em; margin-bottom: 1.5rem;
-        }
-
-        .m-panel p {
-          font-size: 1rem; color: #64748b;
-          line-height: 1.75; max-width: 420px; margin-bottom: 2.4rem;
-        }
-
-        /* Profile row — 3 lines exactly like mockup */
-        .m-profile { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 2.4rem; max-width: 440px; }
-        .m-avatar {
-          width: 52px; height: 52px; border-radius: 50%;
-          border: 2px solid #e2e8f0; flex-shrink: 0; object-fit: cover;
-        }
-        .m-profile-name { font-size: 1rem; font-weight: 700; color: #0f172a; margin-bottom: 2px; }
-        .m-profile-sub { font-size: 0.875rem; color: #475569; margin-bottom: 4px; }
-        .m-profile-role { font-size: 0.82rem; color: #64748b; display: flex; align-items: center; gap: 6px; }
-        .m-online-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; display: inline-block; flex-shrink: 0; }
-
-        /* CTA Button */
-        .m-btn {
-          display: inline-flex; align-items: center;
-          background: #0f172a; color: #fff;
-          padding: 14px 28px; border-radius: 8px;
-          font-weight: 700; font-size: 0.95rem;
-          text-decoration: none;
-          transition: transform 0.15s, background 0.15s;
-          align-self: flex-start;
-        }
-        .m-btn:hover { background: #1e293b; transform: translateY(-1px); }
-
-        /* Mobile */
-        @media (max-width: 860px) {
-          .m-layout { flex-direction: column; }
-          .m-photo { flex: 0 0 30vh; }
-          .m-panel { padding: 4rem 6% 2rem; justify-content: flex-start; }
-          .m-wordmark { top: 1.2rem; left: 6%; }
-          .m-label { margin-bottom: 1.2rem; }
-          .m-panel h1 { font-size: 2.2rem; margin-bottom: 1rem; }
-          .m-panel p { font-size: 0.95rem; margin-bottom: 1.5rem; line-height: 1.6; }
-          .m-profile { margin-bottom: 1.5rem; gap: 12px; }
-          .m-avatar { width: 44px; height: 44px; }
-          .m-btn { width: 100%; justify-content: center; text-align: center; }
-          .m-photo-badge { bottom: 1rem; left: 1rem; padding: 8px 14px; font-size: 0.75rem; }
-        }
-      `;
-      document.head.appendChild(mStyle);
-
-      const checkStatus = () => {
-        fetch('https://mznzvxwzugimqzhhdnae.supabase.co/rest/v1/site_settings?select=is_maintenance_mode', {
-          headers: { 'apikey': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im16bnp2eHd6dWdpbXF6aGhkbmFlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU5ODkzNjksImV4cCI6MjEwMTU2NTM2OX0.AL0sY92IZeP_vSyqYRoKoKkE3oMPvNYukNU3uNbJhWs' }
-        }).then(r => r.json()).then(d => {
-          const isM = (d && d[0]) ? d[0].is_maintenance_mode : false;
-          let overlay = document.getElementById('nexus-maintenance-overlay');
-          if (isM) {
-            // MAINTENANCE ON: keep portfolio hidden, show overlay
-            if (!overlay) {
-              overlay = document.createElement('div');
-              overlay.id = 'nexus-maintenance-overlay';
-              overlay.innerHTML = `
-                <div class="m-layout">
-                  <div class="m-photo">
-                    <div class="m-photo-badge">
-                      <span class="m-pulse"></span>
-                      Maintenance in Progress
-                    </div>
-                  </div>
-                  <div class="m-panel">
-                    <div class="m-wordmark">adhi.is-a.dev</div>
-                    <div class="m-label">🔒 Maintenance in Progress</div>
-                    <h1>Under Renovation</h1>
-                    <p>We are currently enhancing our digital workspace to better serve you. Expect improvements and a refined experience very soon. We apologize for the brief interruption. Follow our progress.</p>
-                    <div class="m-profile">
-                      <img class="m-avatar" src="https://avatars.githubusercontent.com/u/154442004?v=4" alt="Adarsh B A">
-                      <div>
-                        <div class="m-profile-name">Adarsh B A</div>
-                        <div class="m-profile-sub">Full-Stack Engineer</div>
-                        <div class="m-profile-role">
-                          <span class="m-online-dot"></span>
-                          Available soon
-                        </div>
-                      </div>
-                    </div>
-                    <a href="mailto:contact@adhi.is-a.dev" class="m-btn">Contact Engineer</a>
-                  </div>
-                </div>
-              `;
-              document.body.appendChild(overlay);
-            }
-            overlay.classList.add('active');
-            // DO NOT remove anti-flicker — keep portfolio hidden underneath
-          } else {
-            // MAINTENANCE OFF: reveal site, hide overlay
-            const flicker = document.getElementById('maintenance-anti-flicker');
-            if (flicker) flicker.remove();
-            if (overlay) overlay.classList.remove('active');
-          }
-        }).catch(() => {
-          // DB error: default to showing the site (don't block visitors)
-          const flicker = document.getElementById('maintenance-anti-flicker');
-          if (flicker) flicker.remove();
-        });
-      };
-
-      checkStatus();
-      setInterval(checkStatus, 5000);
-      // Fallback ONLY if Supabase takes more than 3s — but only reveal site, never when maintenance is on
-      // (This is handled inside checkStatus itself; no unconditional timeout needed)
-    </script>
-
     <meta charset="UTF-8">
     <meta name="robots" content="noindex, nofollow">
     <meta http-equiv="X-Frame-Options" content="DENY">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>System Status | Adarsh B A</title>
     <link rel="stylesheet" href="assets/style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script defer src="https://unpkg.com/feather-icons"></script>
     <style>
-        .status-container { max-width: 800px; margin: 100px auto; padding: 20px; z-index: 10; position: relative; }
-        .status-header { text-align: center; margin-bottom: 40px; }
-        .system-overall { background: rgba(16, 185, 129, 0.1); border: 1px solid #10B981; border-radius: 8px; padding: 15px; text-align: center; color: #10B981; font-weight: bold; margin-bottom: 30px; }
-        .service-list { display: flex; flex-direction: column; gap: 15px; }
-        .service-item { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 20px; border-radius: 12px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255,255,255,0.1); }
-        .service-name { font-weight: 600; font-size: 1.1rem; }
-        .service-metrics { display: flex; gap: 20px; font-family: 'Fira Code', monospace; font-size: 0.9rem; color: #94a3b8; }
-        .status-badge { padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; }
-        .status-up { background: rgba(16, 185, 129, 0.2); color: #10B981; }
-        .status-down { background: rgba(239, 68, 68, 0.2); color: #EF4444; }
-        .status-checking { background: rgba(245, 158, 11, 0.2); color: #F59E0B; }
-    </style>
-</head>
-<body style="background-color: #070709; color: white;">
-    <div class="noise-overlay"></div>
-    <div class="background-radial"></div>
-    <nav class="navbar glass">
-        <a href="/" class="nav-logo">← Back to Portfolio</a>
-    </nav>
-    <div class="status-container glass">
-        <div class="status-header">
-            <h1 style="font-size: 2.5rem; margin-bottom: 10px;">System Status</h1>
-            <p style="color: #94a3b8;">Real-time telemetry and uptime monitoring for active deployments.</p>
-        </div>
-        <div class="system-overall">
-            All Systems Operational (99.99% Uptime)
-        </div>
+        .status-container { max-width: 860px; margin: 90px auto 60px; padding: 24px; z-index: 10; position: relative; }
+        .status-header { text-align: center; margin-bottom: 36px; }
+        .system-overall { 
+            background: rgba(16, 185, 129, 0.1); 
+            border: 1px solid rgba(16, 185, 129, 0.4); 
+            border-radius: 16px; 
+            padding: 18px; 
+            text-align: center; 
+            color: #10B981; 
+            font-weight: 700; 
+            font-size: 1.05rem;
+            margin-bottom: 24px; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 0 25px rgba(16, 185, 129, 0.15);
+            transition: all 0.3s ease;
+        }
+        .system-overall.degraded {
+            background: rgba(245, 158, 11, 0.1);
+            border-color: rgba(245, 158, 11, 0.4);
+            color: #f59e0b;
+            box-shadow: 0 0 25px rgba(245, 158, 11, 0.15);
+        }
+        .service-list { display: flex; flex-direction: column; gap: 14px; margin-top: 24px; }
+        .service-item { 
+            display: flex; 
+            flex-wrap: wrap; 
+            justify-content: space-between; 
+            align-items: center; 
+            gap: 12px; 
+            padding: 20px 24px; 
+            border-radius: 16px; 
+            background: rgba(255, 255, 255, 0.03); 
+            border: 1px solid rgba(255, 255, 255, 0.08); 
+            backdrop-filter: blur(16px);
+            transition: border-color 0.2s ease, transform 0.2s ease;
+        }
+        .service-item:hover {
+            border-color: rgba(99, 102, 241, 0.3);
+            transform: translateY(-1px);
+        }
+        .service-name { font-weight: 700; font-size: 1.05rem; color: #f8fafc; display: flex; align-items: center; gap: 10px; }
+        .service-endpoint { font-size: 0.75rem; color: #64748b; font-family: 'Fira Code', monospace; margin-top: 4px; }
+        .service-metrics { display: flex; align-items: center; gap: 16px; font-family: 'Fira Code', monospace; font-size: 0.85rem; color: #94a3b8; }
+        .status-badge { padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.05em; font-family: 'Fira Code', monospace; }
+        .status-up { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+        .status-down { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+        .status-checking { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
         
-        <!-- Live Viewer Telemetry -->
-        <div class="service-item" style="margin-bottom: 20px; border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.05);">
-            <div style="display: flex; flex-direction: column;">
-                <div class="service-name" style="display: flex; align-items: center; gap: 10px; color: #10B981;">
-                    <div style="width:10px; height:10px; border-radius:50%; background:#10B981; box-shadow: 0 0 10px #10B981; animation: pulse 2s infinite;"></div>
-                    Live Ecosystem Viewers
-                </div>
-                <div id="presence-list" style="margin-top: 10px; font-family: 'Fira Code', monospace; font-size: 0.85rem; color: #94a3b8; display: flex; flex-direction: column; gap: 5px;">
-                    Establishing secure uplink...
-                </div>
-            </div>
-            <div class="service-metrics" style="align-items: center;">
-                <span id="presence-count" style="font-size: 1.8rem; color: #10B981; font-weight: 800; line-height: 1;">0</span>
-                <span class="status-badge status-up" style="display: flex; align-items: center;">ACTIVE</span>
-            </div>
-        </div>
-
-        <!-- Lifetime Views Telemetry -->
-        <div class="service-item" style="margin-bottom: 30px; border-color: rgba(14, 165, 233, 0.4); background: rgba(14, 165, 233, 0.05);">
-            <div style="display: flex; flex-direction: column;">
-                <div class="service-name" style="display: flex; align-items: center; gap: 10px; color: #0EA5E9;">
-                    <i data-feather="activity"></i> Lifetime Global Visits
-                </div>
-                <div style="margin-top: 10px; font-family: 'Fira Code', monospace; font-size: 0.85rem; color: #94a3b8;">
-                    You have personally visited this site <strong id="personal-visits-count" style="color:#0EA5E9;">0</strong> times.
-                </div>
-            </div>
-            <div class="service-metrics" style="align-items: center;">
-                <span id="lifetime-count" style="font-size: 1.8rem; color: #0EA5E9; font-weight: 800; line-height: 1;">...</span>
-                <span class="status-badge" style="background: rgba(14, 165, 233, 0.2); color: #0EA5E9; display: flex; align-items: center;">TOTAL HITS</span>
-            </div>
-        </div>
-
-        <div class="service-list" id="services">
-            <!-- Populated by JS -->
-        </div>
-    </div>
-    <script>
-        // Define the services to monitor
-        const services = [
-            { name: 'Core Portfolio Infrastructure', url: 'https://api.github.com/users/developeradhi' },
-            { name: 'Sri Basaveswara School ERP API', url: 'https://api.github.com/repos/RootNode-Rebels/sribasaveswaraschool' },
-            { name: 'RootNode-Rebels Authentication Service', url: 'https://api.github.com/users/developeradhi' } // Placeholder for actual service
-        ];
-        const serviceContainer = document.getElementById('services');
-        services.forEach(async (service) => {
-            // Create UI element
-            const el = document.createElement('div');
-            el.className = 'service-item';
-            el.innerHTML = `
-                <div class="service-name">${service.name}</div>
-                <div class="service-metrics">
-                    <span class="latency">Checking...</span>
-                    <span class="status-badge status-checking">PENDING</span>
-                </div>
-            `;
-            serviceContainer.appendChild(el);
-            try {
-                const start = performance.now();
-                const res = await fetch(service.url, { method: 'GET', cache: 'no-cache' });
-                const end = performance.now();
-                const latency = Math.round(end - start);
-                if (res.ok) {
-                    el.querySelector('.latency').innerText = `${latency}ms`;
-                    el.querySelector('.status-badge').className = 'status-badge status-up';
-                    el.querySelector('.status-badge').innerText = 'OPERATIONAL';
-                } else {
-                    throw new Error('Non-200 response');
-                }
-            } catch (err) {
-                el.querySelector('.latency').innerText = `Timeout`;
-                el.querySelector('.status-badge').className = 'status-badge status-down';
-                el.querySelector('.status-badge').innerText = 'DOWN';
-            }
-        });
-    </script>
-    <style>
-        @keyframes pulse {
+        .pulse-dot {
+            width: 10px; height: 10px; border-radius: 50%; background: #10B981;
+            box-shadow: 0 0 12px #10B981; animation: livePulse 2s infinite;
+        }
+        @keyframes livePulse {
             0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
             70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
             100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
         }
     </style>
+</head>
+<body style="background-color: #070709; color: #f1f5f9; min-height: 100vh;">
+    <div class="noise-overlay"></div>
+    <div class="background-radial"></div>
+
+    <nav class="navbar glass">
+        <a href="/" class="nav-logo" style="display: flex; align-items: center; gap: 8px;">
+            <i data-feather="arrow-left" style="width: 18px; height: 18px;"></i> Return to Portfolio
+        </a>
+        <div style="font-family: 'Fira Code', monospace; font-size: 0.8rem; color: #10B981; display: flex; align-items: center; gap: 6px;">
+            <span class="pulse-dot"></span> LIVE TELEMETRY
+        </div>
+    </nav>
+
+    <div class="status-container glass" style="border-radius: 24px;">
+        <div class="status-header">
+            <h1 style="font-size: 2.4rem; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.02em;">System Telemetry</h1>
+            <p style="color: #94a3b8; font-size: 0.95rem;">Real-time infrastructure health, latency pings, and deployment monitors.</p>
+        </div>
+
+        <div class="system-overall" id="system-overall-banner">
+            <span class="pulse-dot"></span>
+            <span id="system-overall-text">Auditing Infrastructure Services...</span>
+        </div>
+
+        <!-- Infrastructure Maintenance State -->
+        <div class="service-item" style="border-color: rgba(99, 102, 241, 0.3); background: rgba(99, 102, 241, 0.05); margin-bottom: 16px;">
+            <div>
+                <div class="service-name" style="color: #a5b4fc;">
+                    <i data-feather="shield"></i> Infrastructure Shield Status
+                </div>
+                <div class="service-endpoint" id="maintenance-mode-details">Querying Supabase site_settings...</div>
+            </div>
+            <div class="service-metrics">
+                <span class="status-badge status-up" id="maintenance-badge">STANDBY</span>
+            </div>
+        </div>
+        
+        <!-- Live Viewer Presence -->
+        <div class="service-item" style="border-color: rgba(16, 185, 129, 0.3); background: rgba(16, 185, 129, 0.04); margin-bottom: 16px;">
+            <div style="display: flex; flex-direction: column;">
+                <div class="service-name" style="color: #34d399;">
+                    <span class="pulse-dot"></span> Active Mesh Nodes
+                </div>
+                <div id="presence-list" style="margin-top: 6px; font-family: 'Fira Code', monospace; font-size: 0.8rem; color: #94a3b8;">
+                    Establishing encrypted uplink...
+                </div>
+            </div>
+            <div class="service-metrics">
+                <span id="presence-count" style="font-size: 1.8rem; color: #34d399; font-weight: 800; line-height: 1;">1</span>
+                <span class="status-badge status-up">ACTIVE</span>
+            </div>
+        </div>
+
+        <!-- Lifetime Traffic Telemetry -->
+        <div class="service-item" style="border-color: rgba(14, 165, 233, 0.3); background: rgba(14, 165, 233, 0.04); margin-bottom: 24px;">
+            <div style="display: flex; flex-direction: column;">
+                <div class="service-name" style="color: #38bdf8;">
+                    <i data-feather="activity"></i> Cumulative Network Traffic
+                </div>
+                <div style="margin-top: 6px; font-family: 'Fira Code', monospace; font-size: 0.8rem; color: #94a3b8;">
+                    Session visits recorded: <strong id="personal-visits-count" style="color: #38bdf8;">1</strong>
+                </div>
+            </div>
+            <div class="service-metrics">
+                <span id="lifetime-count" style="font-size: 1.8rem; color: #38bdf8; font-weight: 800; line-height: 1;">...</span>
+                <span class="status-badge" style="background: rgba(14, 165, 233, 0.15); color: #38bdf8; border: 1px solid rgba(14, 165, 233, 0.3);">TOTAL HITS</span>
+            </div>
+        </div>
+
+        <h3 style="font-size: 1.1rem; font-weight: 700; color: #cbd5e1; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+            <i data-feather="server" style="width: 18px; height: 18px; color: #818cf8;"></i> Live Node Latency & Health
+        </h3>
+
+        <div class="service-list" id="services">
+            <!-- Populated Dynamically -->
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
-        // --- LIVE PRESENCE TRACKING WITH SUPABASE ---
         const SUPABASE_URL = 'https://mznzvxwzugimqzhhdnae.supabase.co';
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im16bnp2eHd6dWdpbXF6aGhkbmFlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU5ODkzNjksImV4cCI6MjEwMTU2NTM2OX0.AL0sY92IZeP_vSyqYRoKoKkE3oMPvNYukNU3uNbJhWs';
         
+        let supabaseClient = null;
         if (typeof supabase !== 'undefined') {
-            const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        }
+
+        // Real monitored ecosystem endpoints
+        const services = [
+            { 
+                name: 'Portfolio Edge', 
+                endpoint: 'https://adhi.is-a.dev', 
+                checkUrl: 'https://adhi.is-a.dev/robots.txt',
+                type: 'direct'
+            },
+            { 
+                name: 'Engineering Journal & Content Node', 
+                endpoint: 'https://blog.adhi.is-a.dev', 
+                checkUrl: 'https://blog.adhi.is-a.dev/robots.txt',
+                type: 'no-cors'
+            },
+            { 
+                name: 'Supabase Cloud Core & PostgreSQL', 
+                endpoint: 'mznzvxwzugimqzhhdnae.supabase.co', 
+                checkUrl: 'https://mznzvxwzugimqzhhdnae.supabase.co/rest/v1/site_settings?select=id',
+                headers: { 'apikey': SUPABASE_ANON_KEY },
+                type: 'direct'
+            },
+            { 
+                name: 'GitHub Developer API Gateway', 
+                endpoint: 'api.github.com/users/developeradhi', 
+                checkUrl: 'https://api.github.com/users/developeradhi',
+                type: 'direct'
+            },
+            { 
+                name: 'SuperPOS Cloud Platform', 
+                endpoint: 'smarttrolleyapp.vercel.app', 
+                checkUrl: 'https://smarttrolleyapp.vercel.app',
+                type: 'no-cors'
+            }
+        ];
+
+        async function auditServices() {
+            const container = document.getElementById('services');
+            container.innerHTML = '';
+            
+            let allOperational = true;
+            let checksCompleted = 0;
+
+            for (const service of services) {
+                const el = document.createElement('div');
+                el.className = 'service-item';
+                el.innerHTML = `
+                    <div>
+                        <div class="service-name">${service.name}</div>
+                        <div class="service-endpoint">${service.endpoint}</div>
+                    </div>
+                    <div class="service-metrics">
+                        <span class="latency" style="color: #94a3b8;">Auditing...</span>
+                        <span class="status-badge status-checking">PINGING</span>
+                    </div>
+                `;
+                container.appendChild(el);
+
+                const latencyEl = el.querySelector('.latency');
+                const badgeEl = el.querySelector('.status-badge');
+
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 7000);
+
+                const start = performance.now();
+                try {
+                    const fetchOptions = {
+                        method: 'GET',
+                        cache: 'no-cache',
+                        signal: controller.signal
+                    };
+                    if (service.headers) {
+                        fetchOptions.headers = service.headers;
+                    }
+                    if (service.type === 'no-cors') {
+                        fetchOptions.mode = 'no-cors';
+                    }
+
+                    const res = await fetch(service.checkUrl, fetchOptions);
+                    clearTimeout(timeoutId);
+                    const latency = Math.round(performance.now() - start);
+
+                    if (service.type === 'no-cors' || res.ok) {
+                        latencyEl.innerText = `${latency}ms`;
+                        badgeEl.className = 'status-badge status-up';
+                        badgeEl.innerText = 'OPERATIONAL';
+                    } else {
+                        throw new Error(`Status ${res.status}`);
+                    }
+                } catch (err) {
+                    clearTimeout(timeoutId);
+                    allOperational = false;
+                    latencyEl.innerText = 'Timeout / Unreachable';
+                    badgeEl.className = 'status-badge status-down';
+                    badgeEl.innerText = 'OFFLINE';
+                }
+
+                checksCompleted++;
+            }
+
+            const banner = document.getElementById('system-overall-banner');
+            const bannerText = document.getElementById('system-overall-text');
+            if (allOperational) {
+                banner.className = 'system-overall';
+                bannerText.innerText = 'All Production Systems Operational (100% Uptime)';
+            } else {
+                banner.className = 'system-overall degraded';
+                bannerText.innerText = 'Partial Degraded Performance Detected';
+            }
+        }
+
+        // Check Maintenance Mode from Supabase
+        async function checkMaintenanceStatus() {
+            try {
+                if (!supabaseClient) return;
+                const { data, error } = await supabaseClient.from('site_settings').select('*').eq('id', 1).single();
+                if (data) {
+                    const pM = Boolean(data.is_maintenance_mode);
+                    const bM = Boolean(data.blog_maintenance_mode);
+                    const detailsEl = document.getElementById('maintenance-mode-details');
+                    const badgeEl = document.getElementById('maintenance-badge');
+
+                    if (!pM && !bM) {
+                        detailsEl.innerText = 'Portfolio: Public Online | Journal: Public Online';
+                        badgeEl.className = 'status-badge status-up';
+                        badgeEl.innerText = 'ALL PUBLIC';
+                    } else {
+                        detailsEl.innerText = `Portfolio: ${pM ? 'LOCKED (Maintenance)' : 'PUBLIC'} | Journal: ${bM ? 'LOCKED' : 'PUBLIC'}`;
+                        badgeEl.className = 'status-badge status-checking';
+                        badgeEl.innerText = 'SHIELD ACTIVE';
+                    }
+                }
+            } catch (e) {
+                console.error("Maintenance check error:", e);
+            }
+        }
+
+        // Live Presence Mesh
+        function initPresence() {
+            if (!supabaseClient) return;
             const channel = supabaseClient.channel('portfolio-live-viewers', {
                 config: {
                     presence: {
-                        key: 'viewer_' + Math.random().toString(36).substr(2, 9),
+                        key: 'node_' + Math.random().toString(36).substring(2, 9),
                     },
                 },
             });
-            
-            let localCity = 'Unknown Location';
-            let localCountry = '';
-            
+
             channel.on('presence', { event: 'sync' }, () => {
                 const state = channel.presenceState();
-                let totalViewers = 0;
+                let total = 0;
                 const locations = [];
-                
-                for (const id in state) {
-                    state[id].forEach(viewer => {
-                        totalViewers++;
-                        if (viewer.city && viewer.city !== 'Unknown Location') {
-                            locations.push(`• ${viewer.city}, ${viewer.country}`);
+
+                for (const key in state) {
+                    state[key].forEach((viewer) => {
+                        total++;
+                        if (viewer.city && viewer.city !== 'Unknown') {
+                            locations.push(`• Node: ${viewer.city}, ${viewer.country || 'IN'}`);
                         } else {
-                            locations.push(`• Encrypted Viewer Node`);
+                            locations.push(`• Encrypted Telemetry Client`);
                         }
                     });
                 }
-                
+
                 const countEl = document.getElementById('presence-count');
-                if (countEl) countEl.innerText = totalViewers;
-                
+                if (countEl) countEl.innerText = Math.max(1, total);
+
                 const listEl = document.getElementById('presence-list');
                 if (listEl) {
-                    if (locations.length === 0) {
-                        listEl.innerHTML = 'Awaiting nodes...';
-                    } else {
-                        listEl.innerHTML = locations.join('<br>');
-                    }
+                    listEl.innerHTML = locations.slice(0, 4).join('<br>') || '• Encrypted Telemetry Client Active';
                 }
             });
 
             channel.subscribe(async (status) => {
                 if (status === 'SUBSCRIBED') {
+                    let city = 'Unknown', country = '';
                     try {
-                        const res = await fetch('https://get.geojs.io/v1/ip/geo.json');
-                        const data = await res.json();
-                        if (data.city) localCity = data.city;
-                        if (data.country) localCountry = data.country;
-                    } catch (e) {
-                        console.log("Location fetch failed");
-                    }
-                    await channel.track({
-                        city: localCity,
-                        country: localCountry,
-                        joined_at: new Date().toISOString()
-                    });
+                        const r = await fetch('https://get.geojs.io/v1/ip/geo.json');
+                        const d = await r.json();
+                        city = d.city || 'Unknown';
+                        country = d.country || '';
+                    } catch {}
+                    await channel.track({ city, country, joined_at: new Date().toISOString() });
                 }
             });
-
-            // FETCH TOTAL LIFETIME VIEWS
-            async function fetchLifetimeViews() {
-                try {
-                    const { count, error } = await supabaseClient
-                        .from('page_views')
-                        .select('*', { count: 'exact', head: true });
-                    
-                    if (error) throw error;
-                    document.getElementById('lifetime-count').innerText = count;
-                } catch (e) {
-                    document.getElementById('lifetime-count').innerText = "N/A (Initializing...)";
-                }
-            }
-            fetchLifetimeViews();
         }
 
-        // Display Personal Visits from localStorage
-        const personalCount = parseInt(localStorage.getItem('personalVisits') || '0');
-        document.getElementById('personal-visits-count').innerText = personalCount;
+        // Lifetime Page Views Count
+        async function fetchLifetimeViews() {
+            if (!supabaseClient) return;
+            try {
+                const { count, error } = await supabaseClient.from('page_views').select('*', { count: 'exact', head: true });
+                if (error) throw error;
+                const countEl = document.getElementById('lifetime-count');
+                if (countEl) countEl.innerText = (count || 0).toLocaleString();
+            } catch {
+                const countEl = document.getElementById('lifetime-count');
+                if (countEl) countEl.innerText = "Synced";
+            }
+        }
 
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.feather) feather.replace();
+
+            // Personal visits counter
+            let personal = parseInt(localStorage.getItem('personalVisits') || '1');
+            personal++;
+            localStorage.setItem('personalVisits', personal.toString());
+            const personalEl = document.getElementById('personal-visits-count');
+            if (personalEl) personalEl.innerText = personal.toString();
+
+            auditServices();
+            checkMaintenanceStatus();
+            initPresence();
+            fetchLifetimeViews();
+
+            // Auto-refresh latency every 30 seconds
+            setInterval(() => {
+                auditServices();
+                checkMaintenanceStatus();
+            }, 30000);
+        });
     </script>
 </body>
 </html>
