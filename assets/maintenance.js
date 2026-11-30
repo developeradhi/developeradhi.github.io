@@ -142,6 +142,11 @@
   function createOverlay() {
     let overlay = document.getElementById('nexus-maintenance-overlay');
     if (!overlay) {
+      const customNotice = (typeof localStorage !== 'undefined') ? localStorage.getItem('nexus_maintenance_broadcast') : null;
+      const noticeText = customNotice && customNotice.trim()
+        ? customNotice.trim()
+        : "Making a few performance updates and publishing new projects. Everything will be back online shortly. If you need to reach me urgently, feel free to send an email.";
+
       overlay = document.createElement('div');
       overlay.id = 'nexus-maintenance-overlay';
       overlay.innerHTML = `
@@ -157,9 +162,7 @@
           <div class="m-card">
             <span class="m-badge">Under Maintenance</span>
             <h1>I'm currently updating the site.</h1>
-            <p>
-              Making a few performance updates and publishing new projects. Everything will be back online shortly. If you need to reach me urgently, feel free to send an email.
-            </p>
+            <p>${noticeText}</p>
 
             <div class="m-profile">
               <img class="m-avatar" src="https://avatars.githubusercontent.com/u/154442004?v=4" alt="Adarsh B A" width="44" height="44" />
