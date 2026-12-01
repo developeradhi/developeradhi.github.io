@@ -139,14 +139,12 @@
   `;
   document.head.appendChild(style);
 
+  const NOTICE_URL = 'https://mznzvxwzugimqzhhdnae.supabase.co/rest/v1/blog_comments?select=content&post_slug=eq.__nexus_maintenance_notice__&order=created_at.desc&limit=1';
+  const DEFAULT_NOTICE = "Making a few performance updates and publishing new projects. Everything will be back online shortly. If you need to reach me urgently, feel free to send an email.";
+
   function createOverlay() {
     let overlay = document.getElementById('nexus-maintenance-overlay');
     if (!overlay) {
-      const customNotice = (typeof localStorage !== 'undefined') ? localStorage.getItem('nexus_maintenance_broadcast') : null;
-      const noticeText = customNotice && customNotice.trim()
-        ? customNotice.trim()
-        : "Making a few performance updates and publishing new projects. Everything will be back online shortly. If you need to reach me urgently, feel free to send an email.";
-
       overlay = document.createElement('div');
       overlay.id = 'nexus-maintenance-overlay';
       overlay.innerHTML = `
@@ -162,7 +160,7 @@
           <div class="m-card">
             <span class="m-badge">Under Maintenance</span>
             <h1>I'm currently updating the site.</h1>
-            <p>${noticeText}</p>
+            <p id="nexus-maintenance-notice"></p>
 
             <div class="m-profile">
               <img class="m-avatar" src="https://avatars.githubusercontent.com/u/154442004?v=4" alt="Adarsh B A" width="44" height="44" />
@@ -205,7 +203,23 @@
       const overlay = document.getElementById('nexus-maintenance-overlay') || (isM ? createOverlay() : null);
 
       if (isM) {
-        if (overlay) overlay.classList.add('active');
+        if (overlay) {
+          overlay.classList.add('active');
+          const noticeEl = document.getElementById('nexus-maintenance-notice');
+          if (noticeEl) {
+            if (!noticeEl.textContent) noticeEl.textContent = DEFAULT_NOTICE;
+            fetch(NOTICE_URL, {
+              headers: { 'apikey': SUPABASE_KEY },
+              cache: 'no-store'
+            })
+              .then(r => r.ok ? r.json() : null)
+              .then(rows => {
+                const msg = (rows && rows[0] && typeof rows[0].content === 'string') ? rows[0].content.trim() : '';
+                noticeEl.textContent = msg || DEFAULT_NOTICE;
+              })
+              .catch(() => {});
+          }
+        }
       } else {
         const flicker = document.getElementById('maintenance-anti-flicker');
         if (flicker) flicker.remove();
