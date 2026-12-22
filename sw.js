@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'obsidian-portfolio-v30-advanced';
+﻿const CACHE_NAME = 'obsidian-portfolio-v31';
 const STATIC_ASSETS = [
     './',
     './index.html',
@@ -11,8 +11,7 @@ const STATIC_ASSETS = [
     './404.html',
     './assets/maintenance-bg.jpg',
     './assets/logo.png',
-    './assets/preview.png',
-    'https://unpkg.com/feather-icons'
+    './assets/preview.png'
 ];
 
 // Install Event - Precache critical assets
@@ -20,8 +19,7 @@ self.addEventListener('install', (event) => {
     self.skipWaiting();
     event.waitUntil(
         caches.open(CACHE_NAME).then((cache) => {
-            console.log('[Service Worker] Precaching critical assets');
-            return cache.addAll(STATIC_ASSETS);
+            return cache.addAll(STATIC_ASSETS).catch(() => {});
         })
     );
 });
@@ -34,7 +32,6 @@ self.addEventListener('activate', (event) => {
             return Promise.all(
                 cacheNames.map((cacheName) => {
                     if (cacheName !== CACHE_NAME) {
-                        console.log('[Service Worker] Deleting old cache:', cacheName);
                         return caches.delete(cacheName);
                     }
                 })
@@ -64,29 +61,36 @@ async function pulseDatabaseClusters() {
                 'Cache-Control': 'no-cache'
             }
         });
-        console.log('[Service Worker] Database keep-alive pulse executed successfully');
     } catch (e) {
         // Silent recovery
     }
 }
 
-// Receive keep-alive triggers from web clients
 self.addEventListener('message', (event) => {
     if (event.data === 'PING_DB') {
         event.waitUntil(pulseDatabaseClusters());
     }
 });
 
-// Fetch Event - Advanced Routing Strategy
+// Fetch Event
 self.addEventListener('fetch', (event) => {
     const { request } = event;
     const url = new URL(request.url);
 
-    // Bypass non-GET requests and Supabase API calls
-    if (request.method !== 'GET' || url.hostname.includes('supabase.co')) return;
+    // Only handle http/https GET requests on same origin; bypass Supabase, Analytics, and external APIs
+    if (
+        request.method !== 'GET' ||
+        !url.protocol.startsWith('http') ||
+        url.origin !== self.location.origin ||
+        url.hostname.includes('supabase.co')
+    ) {
+        return;
+    }
+
+    const acceptHeader = request.headers.get('accept') || '';
 
     // STRATEGY 1: HTML Documents -> Network First, fallback to Cache
-    if (request.mode === 'navigate' || request.headers.get('accept').includes('text/html')) {
+    if (request.mode === 'navigate' || acceptHeader.includes('text/html')) {
         event.respondWith(
             (async () => {
                 try {
@@ -94,13 +98,14 @@ self.addEventListener('fetch', (event) => {
                     if (preloadResponse) return preloadResponse;
 
                     const networkResponse = await fetch(request);
-                    const cache = await caches.open(CACHE_NAME);
-                    cache.put(request, networkResponse.clone());
+                    if (networkResponse && networkResponse.ok) {
+                        const cache = await caches.open(CACHE_NAME);
+                        cache.put(request, networkResponse.clone());
+                    }
                     return networkResponse;
                 } catch (error) {
                     const cachedResponse = await caches.match(request);
                     if (cachedResponse) return cachedResponse;
-                    // Fallback to offline page if available (like 404.html)
                     return caches.match('./404.html');
                 }
             })()
@@ -109,32 +114,34 @@ self.addEventListener('fetch', (event) => {
     }
 
     // STRATEGY 2: Images & Fonts -> Cache First, fallback to Network
-    if (request.destination === 'image' || request.destination === 'font' || url.hostname.includes('fonts.gstatic.com')) {
+    if (request.destination === 'image' || request.destination === 'font') {
         event.respondWith(
             caches.match(request).then((cachedResponse) => {
                 if (cachedResponse) return cachedResponse;
                 return fetch(request).then((networkResponse) => {
-                    caches.open(CACHE_NAME).then((cache) => {
-                        cache.put(request, networkResponse.clone());
-                    });
+                    if (networkResponse && networkResponse.ok) {
+                        caches.open(CACHE_NAME).then((cache) => {
+                            cache.put(request, networkResponse.clone());
+                        });
+                    }
                     return networkResponse;
-                }).catch(() => { /* offline silent failure */ });
+                }).catch(() => {});
             })
         );
         return;
     }
 
-    // STRATEGY 3: JS & CSS -> Stale-While-Revalidate
+    // STRATEGY 3: JS & CSS -> Network First, fallback to Cache
     event.respondWith(
-        caches.match(request).then((cachedResponse) => {
-            const fetchPromise = fetch(request).then((networkResponse) => {
-                caches.open(CACHE_NAME).then((cache) => {
-                    cache.put(request, networkResponse.clone());
-                });
+        fetch(request)
+            .then((networkResponse) => {
+                if (networkResponse && networkResponse.ok) {
+                    caches.open(CACHE_NAME).then((cache) => {
+                        cache.put(request, networkResponse.clone());
+                    });
+                }
                 return networkResponse;
-            }).catch(() => { /* offline silent failure */ });
-
-            return cachedResponse || fetchPromise;
-        })
+            })
+            .catch(() => caches.match(request))
     );
 });

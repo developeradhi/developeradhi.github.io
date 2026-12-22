@@ -1350,10 +1350,13 @@ setTimeout(() => {
         }
         drawAI();
         
-        document.getElementById('train-ai-btn').addEventListener('click', (e) => {
-            e.target.innerText = 'Training Epoch 100/100...';
-            setTimeout(() => e.target.innerText = 'Model Converged', 2000);
-        });
+        const trainBtn = document.getElementById('train-ai-btn');
+        if (trainBtn) {
+            trainBtn.addEventListener('click', (e) => {
+                e.target.innerText = 'Training Epoch 100/100...';
+                setTimeout(() => e.target.innerText = 'Model Converged', 2000);
+            });
+        }
     }
 
     // Feature H: Ecosystem Sync (WebRTC Peer-to-Peer)
@@ -1526,7 +1529,7 @@ setTimeout(() => {
                             setTimeout(() => document.body.style.filter = '', 450);
                         }
                         else if (data.action === 'GOTO_ABOUT') {
-                            const sec = document.getElementById('about');
+                            const sec = document.getElementById('narrative') || document.getElementById('home');
                             if (sec) sec.scrollIntoView({ behavior: 'smooth' });
                         }
                         else if (data.action === 'GOTO_WORK') {
