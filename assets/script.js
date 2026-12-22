@@ -1825,22 +1825,41 @@ async function initLiveGitHubProjects() {
         'CSS': '#563D7C'
     };
 
+    const escapeHtml = (str) => String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
+    const safeUrl = (url) => {
+        if (!url) return '';
+        try {
+            const parsed = new URL(url, window.location.origin);
+            return (parsed.protocol === 'https:' || parsed.protocol === 'http:') ? parsed.href : '';
+        } catch {
+            return '';
+        }
+    };
+
     const renderProjects = (projects) => {
         grid.innerHTML = projects.map(proj => {
-            const lang = proj.language || 'Software';
-            const langColor = langColors[lang] || '#10B981';
-            const displayTitle = proj.title || proj.name.replace(/[-_]/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-            const desc = proj.description || 'Active software repository engineering solution and algorithmic implementation.';
-            const stars = proj.stars !== undefined ? proj.stars : (proj.stargazers_count || 0);
+            const lang = escapeHtml(proj.language || 'Software');
+            const langColor = langColors[proj.language] || '#10B981';
+            const displayTitle = escapeHtml(proj.title || proj.name.replace(/[-_]/g, ' ').replace(/\b\w/g, l => l.toUpperCase()));
+            const desc = escapeHtml(proj.description || 'Active software repository engineering solution and algorithmic implementation.');
+            const stars = Number(proj.stars !== undefined ? proj.stars : (proj.stargazers_count || 0)) || 0;
+            const repoHref = safeUrl(proj.html_url);
+            const liveHref = safeUrl(proj.homepage);
             
-            const liveBtn = proj.homepage ? `
-                <a href="${proj.homepage}" target="_blank" rel="noopener noreferrer" class="btn-action solid" style="font-size: 0.8rem; padding: 7px 14px; text-decoration: none; border-radius: 8px;">
+            const liveBtn = liveHref ? `
+                <a href="${liveHref}" target="_blank" rel="noopener noreferrer" class="btn-action solid" style="font-size: 0.8rem; padding: 7px 14px; text-decoration: none; border-radius: 8px;">
                     <i data-feather="external-link" style="width: 14px; height: 14px;"></i> Live Demo
                 </a>
             ` : '';
 
             return `
-                <div class="project-card glass fade-in" data-tilt data-tilt-max="6" data-tilt-speed="400" style="display: flex; flex-direction: column; justify-content: space-between; padding: 2rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.02); backdrop-filter: blur(12px);">
+                <div class="project-card glass fade-in visible" data-tilt data-tilt-max="6" data-tilt-speed="400" style="display: flex; flex-direction: column; justify-content: space-between; padding: 2rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.02); backdrop-filter: blur(12px);">
                     <div>
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
                             <span style="font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; color: ${langColor}; display: flex; align-items: center; gap: 6px; letter-spacing: 0.05em; text-transform: uppercase;">
@@ -1859,9 +1878,9 @@ async function initLiveGitHubProjects() {
                         </p>
                     </div>
                     <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: auto; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.06);">
-                        <a href="${proj.html_url}" target="_blank" rel="noopener noreferrer" class="btn-action" style="font-size: 0.8rem; padding: 7px 14px; text-decoration: none; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px;">
+                        ${repoHref ? `<a href="${repoHref}" target="_blank" rel="noopener noreferrer" class="btn-action" style="font-size: 0.8rem; padding: 7px 14px; text-decoration: none; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px;">
                             <i data-feather="github" style="width: 14px; height: 14px;"></i> Source
-                        </a>
+                        </a>` : ''}
                         ${liveBtn}
                     </div>
                 </div>
