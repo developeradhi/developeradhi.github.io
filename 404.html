@@ -5,14 +5,30 @@
     <style id="maintenance-anti-flicker">
       body > *:not(#nexus-maintenance-overlay) { opacity: 0 !important; pointer-events: none; }
     </style>
-    <script src="assets/maintenance.js"></script>
+    <script>
+      (function () {
+        var redirects = {
+          '/fdbk': '/feedback',
+          '/fdbk/': '/feedback',
+          '/fdbk.html': '/feedback',
+          '/feedback.html': '/feedback',
+          '/resume.html': '/resume',
+          '/status.html': '/status'
+        };
+        var p = window.location.pathname.toLowerCase();
+        if (redirects[p]) {
+          window.location.replace(redirects[p] + window.location.search + window.location.hash);
+        }
+      })();
+    </script>
+    <script src="/assets/maintenance.js"></script>
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>404 - Page Not Found | Adarsh B A</title>
     <!-- Links to your specific fonts and stylesheet -->
     <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="/assets/style.css">
     <style>
         .error-container {
             display: flex;

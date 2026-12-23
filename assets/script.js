@@ -902,8 +902,8 @@ function trackResumeDownload(e) {
         });
     }
 
-    // 2. Open live resume.html in new tab with download query parameter
-    window.open('resume.html?download=true', '_blank');
+    // 2. Open live /resume in new tab with download query parameter
+    window.open('/resume?download=true', '_blank');
 }
 
 window.trackResumeDownload = trackResumeDownload;

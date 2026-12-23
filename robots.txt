@@ -1,7 +1,7 @@
 # Global Web Crawlers
 User-agent: *
 Allow: /
-Disallow: /status.html
+Disallow: /status
 
 # AI Search & Large Language Model Crawlers
 User-agent: GPTBot

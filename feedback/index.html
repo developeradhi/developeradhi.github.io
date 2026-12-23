@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Zero-Latency Maintenance Overlay -->
+    <style id="maintenance-anti-flicker">
+      body > *:not(#nexus-maintenance-overlay) { opacity: 0 !important; pointer-events: none; }
+    </style>
+    <script src="/assets/maintenance.js"></script>
+
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://api.github.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://developeradhi.github.io https://avatars.githubusercontent.com https://ghchart.rshah.org https://*.google-analytics.com https://*.googletagmanager.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ipapi.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://stats.g.doubleclick.net https://api.github.com https://get.geojs.io https://*.peerjs.com wss://*.peerjs.com https://*.supabase.co wss://*.supabase.co">
+    <meta name="author" content="Adarsh B A">
+    <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Share feedback, reviews, or suggestions for Adarsh B A's portfolio and engineering projects.">
+    <link rel="canonical" href="https://adhi.is-a.dev/feedback">
+    <meta name="theme-color" content="#070709">
+    <title>Feedback | Adarsh B A</title>
+    <link rel="icon" type="image/png" href="/assets/logo.png">
+    <link rel="apple-touch-icon" href="/assets/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script defer src="https://unpkg.com/feather-icons"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+
+        :root {
+            --bg: #070709;
+            --surface: rgba(16, 16, 22, 0.85);
+            --surface-input: rgba(9, 9, 13, 0.9);
+            --border: rgba(255, 255, 255, 0.08);
+            --border-hover: rgba(255, 255, 255, 0.16);
+            --border-focus: #6366f1;
+            --text: #f4f4f5;
+            --text-secondary: #a1a1aa;
+            --text-muted: #71717a;
+            --accent: #10b981;
+            --star-active: #f59e0b;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            background-image:
+                radial-gradient(ellipse 60% 50% at 50% 0%, rgba(99, 102, 241, 0.10), transparent 70%),
+                radial-gradient(ellipse 50% 40% at 85% 90%, rgba(16, 185, 129, 0.06), transparent 70%);
+        }
+
+        .fb-nav {
+            width: 100%;
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .fb-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.95rem;
+            letter-spacing: -0.01em;
+        }
+
+        .fb-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            padding: 7px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.03);
+            transition: border-color 0.2s, color 0.2s, background 0.2s;
+        }
+
+        .fb-back:hover {
+            color: #fff;
+            border-color: var(--border-hover);
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .fb-main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px 20px 48px;
+        }
+
+        .fb-card {
+            width: 100%;
+            max-width: 520px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 36px 32px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .fb-header {
+            margin-bottom: 28px;
+        }
+
+        .fb-header h1 {
+            margin: 0 0 8px 0;
+            font-size: 1.75rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: #fff;
+        }
+
+        .fb-header p {
+            margin: 0;
+            font-size: 0.92rem;
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+
+        .rating-form {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .field-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .field-label-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .field label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            letter-spacing: 0.01em;
+        }
+
+        .char-count {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .form-input {
+            width: 100%;
+            background: var(--surface-input);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 11px 14px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            color: var(--text);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .form-input:hover {
+            border-color: var(--border-hover);
+        }
+
+        .form-input:focus {
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.16);
+        }
+
+        .rating-textarea {
+            min-height: 120px;
+            resize: vertical;
+            line-height: 1.55;
+        }
+
+        .rating-box {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .rating-box-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .rating-box-title {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .rating-box-label {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            min-height: 1em;
+        }
+
+        .star-rating {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .rating-star {
+            width: 26px;
+            height: 26px;
+            color: #3f3f46;
+            cursor: pointer;
+            transition: transform 0.15s ease, color 0.15s ease, fill 0.15s ease;
+        }
+
+        .rating-star.hovered,
+        .rating-star.selected {
+            color: var(--star-active);
+            fill: var(--star-active);
+        }
+
+        .rating-star:hover {
+            transform: scale(1.12);
+        }
+
+        .rating-submit-btn {
+            width: 100%;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #09090b;
+            background: #ffffff;
+            cursor: pointer;
+            transition: background 0.18s ease, transform 0.15s ease, opacity 0.18s ease;
+        }
+
+        .rating-submit-btn:hover:not(:disabled) {
+            background: #e4e4e7;
+            transform: translateY(-1px);
+        }
+
+        .rating-submit-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .rating-body.success-state,
+        .rating-form.success-state {
+            text-align: center;
+        }
+
+        #rating-body-content h3 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin: 0 0 8px 0;
+            color: #fff;
+        }
+
+        #rating-body-content p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin: 0;
+        }
+
+        .fb-footer {
+            width: 100%;
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 18px 24px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .fb-footer a {
+            color: var(--text-secondary);
+            text-decoration: none;
+        }
+
+        .fb-footer a:hover {
+            color: #fff;
+        }
+
+        @media (max-width: 560px) {
+            .fb-card { padding: 26px 20px; border-radius: 16px; }
+            .field-row { grid-template-columns: 1fr; }
+            .rating-box { flex-direction: column; align-items: flex-start; }
+            .fb-footer { flex-direction: column; text-align: center; }
+        }
+    </style>
+</head>
+<body class="dark-theme">
+    <nav class="fb-nav" aria-label="Primary">
+        <a href="/" class="fb-brand">Adarsh B A</a>
+        <a href="/" class="fb-back">
+            <i data-feather="arrow-left" style="width: 15px; height: 15px;"></i>
+            <span>Back to Portfolio</span>
+        </a>
+    </nav>
+
+    <main class="fb-main">
+        <section class="fb-card" aria-labelledby="feedback-heading">
+            <div class="rating-body" id="rating-body-content">
+                <div class="fb-header">
+                    <h1 id="feedback-heading">Share Feedback</h1>
+                    <p>Let me know what worked well, what feels off, or anything you&apos;d like to see improved on the portfolio or blog.</p>
+                </div>
+
+                <form id="rating-form" class="rating-form">
+                    <input type="hidden" name="form_type" value="portfolio_rating">
+                    <input type="hidden" name="subject" value="New Portfolio Rating!">
+                    <input type="hidden" name="rating_score" id="rating-score-input" value="0">
+                    <input type="checkbox" name="botcheck" style="display: none;" tabindex="-1" autocomplete="off">
+
+                    <div class="field-row">
+                        <div class="field">
+                            <label for="fb-name">Name</label>
+                            <input id="fb-name" type="text" name="name" class="form-input rating-email-input" placeholder="Your name" maxlength="100" required autocomplete="name">
+                        </div>
+                        <div class="field">
+                            <label for="fb-email">Email</label>
+                            <input id="fb-email" type="email" name="email" class="form-input rating-email-input" placeholder="you@example.com" maxlength="150" required autocomplete="email">
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <div class="field-label-row">
+                            <label for="fb-message">Feedback</label>
+                            <span class="char-count" id="fb-char-count">0 / 2000</span>
+                        </div>
+                        <textarea id="fb-message" name="feedback" class="form-input rating-textarea" placeholder="Write your review, bug report, or suggestion..." maxlength="2000" required></textarea>
+                    </div>
+
+                    <div class="rating-box">
+                        <div class="rating-box-meta">
+                            <span class="rating-box-title">Overall Rating</span>
+                            <span class="rating-box-label" id="rating-label">Select 1 to 5 stars</span>
+                        </div>
+                        <div class="star-rating" role="radiogroup" aria-label="Rate from 1 to 5 stars">
+                            <svg class="rating-star" data-value="1" role="radio" tabindex="0" aria-label="1 star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                            <svg class="rating-star" data-value="2" role="radio" tabindex="0" aria-label="2 stars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                            <svg class="rating-star" data-value="3" role="radio" tabindex="0" aria-label="3 stars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                            <svg class="rating-star" data-value="4" role="radio" tabindex="0" aria-label="4 stars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                            <svg class="rating-star" data-value="5" role="radio" tabindex="0" aria-label="5 stars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="rating-submit-btn" disabled>Submit Feedback</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer class="fb-footer">
+        <span>&copy; 2026 Adarsh B A</span>
+        <span>Need direct help? <a href="mailto:contact@adhi.is-a.dev">contact@adhi.is-a.dev</a></span>
+    </footer>
+
+    <script defer src="/assets/script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.feather) feather.replace();
+
+            const msg = document.getElementById('fb-message');
+            const counter = document.getElementById('fb-char-count');
+            if (msg && counter) {
+                msg.addEventListener('input', () => {
+                    counter.textContent = `${msg.value.length} / 2000`;
+                });
+            }
+
+            const labels = {
+                1: '1/5 — Needs work',
+                2: '2/5 — Below average',
+                3: '3/5 — Pretty good',
+                4: '4/5 — Really good',
+                5: '5/5 — Excellent'
+            };
+            const labelEl = document.getElementById('rating-label');
+            const stars = document.querySelectorAll('.rating-star');
+            const scoreInput = document.getElementById('rating-score-input');
+
+            const syncAria = (selectedVal) => {
+                stars.forEach((s) => {
+                    s.setAttribute('aria-checked', String(Number(s.getAttribute('data-value')) === selectedVal));
+                });
+            };
+
+            stars.forEach((star) => {
+                const val = Number(star.getAttribute('data-value'));
+                star.addEventListener('mouseenter', () => {
+                    if (labelEl) labelEl.textContent = labels[val] || '';
+                });
+                star.addEventListener('mouseleave', () => {
+                    const current = Number(scoreInput?.value || 0);
+                    if (labelEl) labelEl.textContent = labels[current] || 'Select 1 to 5 stars';
+                });
+                star.addEventListener('click', () => {
+                    if (labelEl) labelEl.textContent = labels[val] || '';
+                    syncAria(val);
+                });
+                star.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        star.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -174,7 +174,7 @@
               <a href="mailto:contact@adhi.is-a.dev" class="m-btn-primary">
                 Contact Me
               </a>
-              <a href="/status.html" class="m-btn-secondary">
+              <a href="/status" class="m-btn-secondary">
                 System Status
               </a>
             </div>
@@ -186,7 +186,7 @@
           <div class="m-links">
             <a href="https://github.com/developeradhi" target="_blank" rel="noopener noreferrer">GitHub</a>
             <a href="https://linkedin.com/in/developeradhi" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-            <a href="/status.html">Status Page</a>
+            <a href="/status">Status Page</a>
           </div>
         </footer>
       `;
