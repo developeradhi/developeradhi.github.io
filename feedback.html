@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <!-- Zero-Latency Maintenance Overlay -->
+    <script>if(location.pathname.endsWith('.html'))history.replaceState(null,'',location.pathname.slice(0,-5)+location.search+location.hash);</script>
     <style id="maintenance-anti-flicker">
       body > *:not(#nexus-maintenance-overlay) { opacity: 0 !important; pointer-events: none; }
     </style>

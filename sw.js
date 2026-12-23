@@ -1,13 +1,13 @@
-﻿const CACHE_NAME = 'obsidian-portfolio-v34';
+﻿const CACHE_NAME = 'obsidian-portfolio-v35';
 const STATIC_ASSETS = [
     './',
     './index.html',
     './assets/style.css',
     './assets/script.js',
     './assets/core-metrics.js',
-    './feedback/index.html',
-    './resume/index.html',
-    './status/index.html',
+    './feedback.html',
+    './resume.html',
+    './status.html',
     './404.html',
     './assets/maintenance-bg.jpg',
     './assets/logo.png',
