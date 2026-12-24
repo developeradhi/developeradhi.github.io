@@ -1554,8 +1554,26 @@ setTimeout(() => {
 }, 1500);
 
 
-// Automatically fetch live GitHub Commits count
+// Automatically fetch live GitHub Commits count (with 15-min localStorage TTL cache)
 async function fetchGitHubCommits() {
+    const CACHE_KEY = 'cached_gh_commits_v1';
+    const CACHE_TTL_MS = 15 * 60 * 1000;
+    const commitCounter = document.getElementById('commit-counter');
+
+    try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed.count === 'number' && Date.now() - parsed.ts < CACHE_TTL_MS) {
+                if (commitCounter) {
+                    commitCounter.setAttribute('data-target', parsed.count);
+                    commitCounter.innerText = parsed.count + "+";
+                }
+                return;
+            }
+        }
+    } catch (e) {}
+
     try {
         const response = await fetch('https://api.github.com/search/commits?q=author:developeradhi', {
             headers: { 'Accept': 'application/vnd.github.cloak-preview+json' }
@@ -1567,19 +1585,19 @@ async function fetchGitHubCommits() {
         
         const data = await response.json();
         
-        const commitCounter = document.getElementById('commit-counter');
         if (commitCounter) {
             if (data.total_count) {
                 commitCounter.setAttribute('data-target', data.total_count);
-                // Update immediately in case the animation already ran
-                commitCounter.innerText = data.total_count + "+"; 
+                commitCounter.innerText = data.total_count + "+";
+                try {
+                    localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), count: data.total_count }));
+                } catch (e) {}
             } else {
                 throw new Error("No total_count in response");
             }
         }
     } catch (error) {
         console.error("Failed to fetch GitHub commits:", error);
-        const commitCounter = document.getElementById('commit-counter');
         if (commitCounter) {
             commitCounter.setAttribute('data-target', 150);
             commitCounter.innerText = "150+"; 
@@ -1891,13 +1909,19 @@ async function initLiveGitHubProjects() {
         setTimeout(() => { if (window.feather) feather.replace(); }, 250);
     };
 
-    // 1. Initial Render (Cache or Curated Fallback)
+    // 1. Initial Render (10-min TTL Cache or Curated Fallback)
+    const REPOS_CACHE_TTL_MS = 10 * 60 * 1000;
     let rendered = false;
+    let cacheFresh = false;
     try {
         const cached = localStorage.getItem('cached_live_repos');
         if (cached) {
             const parsed = JSON.parse(cached);
-            if (Array.isArray(parsed) && parsed.length > 0) {
+            if (parsed && Array.isArray(parsed.data) && parsed.data.length > 0) {
+                renderProjects(parsed.data);
+                rendered = true;
+                cacheFresh = Date.now() - parsed.ts < REPOS_CACHE_TTL_MS;
+            } else if (Array.isArray(parsed) && parsed.length > 0) {
                 renderProjects(parsed);
                 rendered = true;
             }
@@ -1907,6 +1931,8 @@ async function initLiveGitHubProjects() {
     if (!rendered) {
         renderProjects(fallbackProjects);
     }
+
+    if (cacheFresh) return;
 
     // 2. Fetch Live Repositories from GitHub
     try {
@@ -1935,7 +1961,7 @@ async function initLiveGitHubProjects() {
             if (liveProjects.length > 0) {
                 renderProjects(liveProjects);
                 try {
-                    localStorage.setItem('cached_live_repos', JSON.stringify(liveProjects));
+                    localStorage.setItem('cached_live_repos', JSON.stringify({ ts: Date.now(), data: liveProjects }));
                 } catch(e) {}
             }
         }

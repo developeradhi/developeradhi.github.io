@@ -163,7 +163,7 @@
             <p id="nexus-maintenance-notice"></p>
 
             <div class="m-profile">
-              <img class="m-avatar" src="https://avatars.githubusercontent.com/u/154442004?v=4" alt="Adarsh B A" width="44" height="44" />
+              <img class="m-avatar" src="https://avatars.githubusercontent.com/u/154442004?v=4" alt="Adarsh B A" width="44" height="44" loading="lazy" decoding="async" />
               <div>
                 <div class="m-name">Adarsh B A</div>
                 <div class="m-title">Full-Stack Engineer</div>
