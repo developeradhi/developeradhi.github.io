@@ -121,8 +121,8 @@
     <script defer src="assets/script.js"></script>
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <!-- AI Chatbot Widget -->
-    <div id="ai-chat-widget" style="position: fixed; bottom: 20px; right: 20px; z-index: 10000; font-family: 'Plus Jakarta Sans', sans-serif;">
-        <div id="ai-chat-window" class="glass" style="display: none; width: 350px; height: 450px; border-radius: 12px; flex-direction: column; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.5); margin-bottom: 15px; border: 1px solid rgba(16, 185, 129, 0.3); background: rgba(7,7,9,0.95);">
+    <div id="ai-chat-widget" style="position: fixed; bottom: 16px; right: 16px; z-index: 10000; font-family: 'Plus Jakarta Sans', sans-serif;">
+        <div id="ai-chat-window" class="glass" style="display: none; width: min(350px, calc(100vw - 24px)); height: min(450px, calc(100dvh - 110px)); border-radius: 12px; flex-direction: column; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.5); margin-bottom: 15px; border: 1px solid rgba(16, 185, 129, 0.3); background: rgba(7,7,9,0.95);">
             <!-- Header -->
             <div style="background: rgba(16, 185, 129, 0.1); padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center;">
                 <div style="display: flex; align-items: center; gap: 10px;">
@@ -149,7 +149,7 @@
             </div>
         </div>
         <!-- Toggle Button -->
-        <button id="ai-chat-toggle" onclick="toggleAIChat()" style="position: fixed; bottom: 30px; right: 30px; width: 65px; height: 65px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid #10B981; cursor: pointer; background: #070709; box-shadow: 0 0 20px rgba(16,185,129,0.5); color: #10B981; font-weight: bold; font-size: 20px; z-index: 999999;">
+        <button id="ai-chat-toggle" onclick="toggleAIChat()" style="position: fixed; bottom: 20px; right: 20px; width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid #10B981; cursor: pointer; background: #070709; box-shadow: 0 0 20px rgba(16,185,129,0.5); color: #10B981; font-weight: bold; font-size: 18px; z-index: 999999;">
             AI
         </button>
     </div>
