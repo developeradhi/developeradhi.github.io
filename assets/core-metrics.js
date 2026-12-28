@@ -2,6 +2,25 @@
   const w = window;
   const d = document;
   const s = sessionStorage;
+  const WEBHOOK =
+    'https://script.google.com/macros/s/AKfycbyyRHo-xtWTHrVZApxsvWcpAtYEU7fB-E9LjIIq2X0pYWCnB544f6JDPnEVGZPqxyaPyA/exec';
+
+  function detectBrowserName(ua) {
+    if (/Edg\//i.test(ua)) return 'Edge';
+    if (/OPR\//i.test(ua) || /Opera/i.test(ua)) return 'Opera';
+    if (/Chrome\//i.test(ua) && !/Chromium/i.test(ua)) return 'Chrome';
+    if (/Firefox\//i.test(ua)) return 'Firefox';
+    if (/Safari\//i.test(ua) && !/Chrome\//i.test(ua)) return 'Safari';
+    return 'Other';
+  }
+
+  function detectDeviceType(ua, width) {
+    if (/Tablet|iPad/i.test(ua) || (width >= 768 && width <= 1024 && /Android/i.test(ua))) {
+      return 'Tablet';
+    }
+    if (/Mobi|Android|iPhone|iPod/i.test(ua) || width < 768) return 'Mobile';
+    return 'Desktop';
+  }
 
   // Capture referral & UTM source before stripping query params
   const params = new URLSearchParams(w.location.search);
@@ -37,33 +56,156 @@
           utm_campaign: utmCampaign || '(none)',
           landing_page: w.location.pathname || '/',
         });
-        try { s.setItem('_ga_ref_sent', '1'); } catch (e) {}
+        try {
+          s.setItem('_ga_ref_sent', '1');
+        } catch (e) {}
       }
     };
     sendToGA();
-    // Retry once after deferred scripts load
     setTimeout(sendToGA, 1500);
   }
 
-  // 2. Existing Google Sheets visitor tracking log
-  if (!s.getItem('v_log')) {
+  // 2. Full unified Portfolio Analytics -> Google Sheets ("Portfolio Analytics" tab)
+  const sessionKey = '_portfolio_v_log_' + (w.location.pathname || '/');
+  if (!s.getItem(sessionKey)) {
     try {
-      const f = new FormData();
-      f.append('form_type', 'visitor_tracking_log');
-      f.append('subject', 'New Visitor Source Tracked');
-      f.append('full_url', w.location.href);
-      f.append('referrer', rawReferrer || 'Direct Traffic');
-      fetch(
-        atob(
-          'aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J5eVJIby14dFdUSHJWWkFweHN2V2NwQXRZRVU3ZkItRTlMaklJcTJYMHBZV0NuQjU0NGY2SkRQbkVWR1pQcXh5YVB5QS9leGVj'
-        ),
-        { method: 'POST', body: f }
-      ).catch(() => null);
-      s.setItem('v_log', '1');
+      s.setItem(sessionKey, '1');
     } catch (e) {}
+
+    const logVisit = async () => {
+      let ip = 'Unknown';
+      let city = 'Unknown';
+      let region = 'Unknown';
+      let country = 'Unknown';
+      let org = 'Unknown';
+      let apiTimezone = 'Unknown';
+
+      try {
+        const res = await fetch('https://ipapi.co/json/');
+        if (res.ok) {
+          const data = await res.json();
+          if (!data.error) {
+            ip = data.ip || 'Unknown';
+            city = data.city || 'Unknown';
+            region = data.region || 'Unknown';
+            country = data.country_name || 'Unknown';
+            org = data.org || 'Unknown';
+            apiTimezone = data.timezone || 'Unknown';
+          }
+        }
+      } catch (e) {}
+
+      if (ip === 'Unknown') {
+        try {
+          const res = await fetch('https://get.geojs.io/v1/ip/geo.json');
+          if (res.ok) {
+            const data = await res.json();
+            ip = data.ip || 'Unknown';
+            city = data.city || 'Unknown';
+            region = data.region || 'Unknown';
+            country = data.country || 'Unknown';
+            org = data.organization_name || data.organization || 'Unknown';
+            apiTimezone = data.timezone || 'Unknown';
+          }
+        } catch (e) {}
+      }
+
+      const nav = navigator;
+      const ua = nav.userAgent || 'Unknown';
+      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Unknown';
+      const vpnStatus =
+        apiTimezone !== 'Unknown' && apiTimezone !== timezone
+          ? 'VPN/Proxy Detected (IP: ' + apiTimezone + ' vs Browser: ' + timezone + ')'
+          : 'Clean';
+
+      let battery = 'Unknown';
+      try {
+        if (nav.getBattery) {
+          const batt = await nav.getBattery();
+          battery = Math.round(batt.level * 100) + '% (' + (batt.charging ? 'Charging' : 'Unplugged') + ')';
+        }
+      } catch (e) {}
+
+      let isReturning = 'New';
+      let visitCount = 1;
+      try {
+        const stored = parseInt(localStorage.getItem('_portfolio_visit_count') || '0', 10);
+        if (stored > 0) {
+          isReturning = 'Returning';
+          visitCount = stored + 1;
+        }
+        localStorage.setItem('_portfolio_visit_count', String(visitCount));
+      } catch (e) {}
+
+      const payload = new FormData();
+      payload.append('form_type', 'portfolio_analytics');
+      payload.append('sheet_name', 'Portfolio Analytics');
+      payload.append('source_site', 'adhi.is-a.dev');
+      payload.append('local_time', new Date().toLocaleString());
+      payload.append('page_title', d.title || 'Unknown');
+      payload.append('current_page', w.location.href);
+      payload.append('referrer', rawReferrer || 'Direct');
+      payload.append('detected_source', detectedSource);
+      payload.append('ref_param', refParam || '(none)');
+      payload.append('utm_source', utmSource || '(none)');
+      payload.append('utm_medium', utmMedium || '(none)');
+      payload.append('utm_campaign', utmCampaign || '(none)');
+      payload.append('is_returning', isReturning);
+      payload.append('visit_count', String(visitCount));
+      payload.append('ip', ip);
+      payload.append('city', city);
+      payload.append('region', region);
+      payload.append('country', country);
+      payload.append('org', org);
+      payload.append('vpn_status', vpnStatus);
+      payload.append('device_type', detectDeviceType(ua, w.innerWidth));
+      payload.append('browser_name', detectBrowserName(ua));
+      payload.append('browser_info', ua);
+      payload.append('os', nav.platform || 'Unknown');
+      payload.append(
+        'screen_res',
+        w.screen.width && w.screen.height ? w.screen.width + 'x' + w.screen.height : 'Unknown'
+      );
+      payload.append('viewport_size', w.innerWidth + 'x' + w.innerHeight);
+      payload.append('pixel_ratio', String(w.devicePixelRatio || 1));
+      payload.append('color_depth', (w.screen.colorDepth || 24) + '-bit');
+      payload.append(
+        'cpu_cores',
+        nav.hardwareConcurrency ? nav.hardwareConcurrency + ' Cores' : 'Unknown'
+      );
+      payload.append('ram', nav.deviceMemory ? nav.deviceMemory + ' GB' : 'Unknown');
+      payload.append('touch', nav.maxTouchPoints > 0 ? 'Touch Device' : 'Mouse Only');
+      payload.append(
+        'theme',
+        w.matchMedia && w.matchMedia('(prefers-color-scheme: dark)').matches ? 'Dark Mode' : 'Light Mode'
+      );
+      payload.append(
+        'prefers_reduced_motion',
+        w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'Yes' : 'No'
+      );
+      payload.append('timezone', timezone);
+      payload.append('language', nav.language || 'Unknown');
+      payload.append('connection', nav.connection && nav.connection.effectiveType ? nav.connection.effectiveType : 'Unknown');
+      payload.append('speed', nav.connection && nav.connection.downlink ? nav.connection.downlink + ' Mbps' : 'Unknown');
+      payload.append('rtt_ms', nav.connection && nav.connection.rtt ? nav.connection.rtt + ' ms' : 'Unknown');
+      payload.append('save_data', nav.connection && nav.connection.saveData ? 'Yes' : 'No');
+      payload.append('battery', battery);
+      payload.append('cookies_enabled', nav.cookieEnabled ? 'Yes' : 'No');
+      payload.append('do_not_track', nav.doNotTrack === '1' ? 'Enabled' : 'Off');
+      payload.append('visibility', d.hidden ? 'Background Tab' : 'Active on Screen');
+
+      fetch(WEBHOOK, {
+        method: 'POST',
+        body: payload,
+        mode: 'no-cors',
+        keepalive: true,
+      }).catch(() => null);
+    };
+
+    setTimeout(logVisit, 500);
   }
 
-  // 3. Clean tracking query params AFTER GA4 has read them
+  // 3. Clean tracking query params AFTER GA4 and Sheets have read them
   if (w.location.search) {
     setTimeout(() => {
       try {
