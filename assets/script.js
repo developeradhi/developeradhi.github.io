@@ -1624,6 +1624,57 @@ async function fetchGitHubCommits() {
 }
 fetchGitHubCommits();
 
+// Auto-sync Certifications, Badges, and live GitHub Projects counters
+async function syncAchievementCounters() {
+    const certsEl = document.getElementById('certs-counter');
+    const badgesEl = document.getElementById('badges-counter');
+    const projectsEl = document.getElementById('projects-counter');
+
+    const certCount = document.querySelectorAll('.cred-row').length;
+    if (certsEl && certCount > 0) {
+        certsEl.setAttribute('data-target', certCount);
+        certsEl.innerText = certCount.toLocaleString();
+    }
+
+    const badgeCount = document.querySelectorAll('.badge-card').length;
+    if (badgesEl && badgeCount > 0) {
+        badgesEl.setAttribute('data-target', badgeCount);
+        badgesEl.innerText = badgeCount.toLocaleString();
+    }
+
+    if (!projectsEl) return;
+
+    const CACHE_KEY = 'cached_gh_repos_count_v1';
+    const CACHE_TTL_MS = 5 * 60 * 1000;
+    try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed.count === 'number' && Date.now() - parsed.ts < CACHE_TTL_MS) {
+                projectsEl.setAttribute('data-target', parsed.count);
+                projectsEl.innerText = parsed.count.toLocaleString();
+                return;
+            }
+        }
+    } catch (e) {}
+
+    try {
+        const res = await fetch('https://api.github.com/users/developeradhi');
+        if (!res.ok) return;
+        const user = await res.json();
+        if (typeof user.public_repos === 'number' && user.public_repos > 0) {
+            projectsEl.setAttribute('data-target', user.public_repos);
+            projectsEl.innerText = user.public_repos.toLocaleString();
+            try {
+                localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), count: user.public_repos }));
+            } catch (e) {}
+        }
+    } catch (e) {
+        console.warn("Could not sync live repo count:", e);
+    }
+}
+syncAchievementCounters();
+
 
 // --- EDGE PERSONALIZATION ---
 async function initEdgePersonalization() {
