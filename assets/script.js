@@ -1554,10 +1554,10 @@ setTimeout(() => {
 }, 1500);
 
 
-// Automatically fetch live GitHub Commits count (with 15-min localStorage TTL cache)
+// Automatically fetch live GitHub Contributions count (synced with GitHub profile, 5-min TTL cache)
 async function fetchGitHubCommits() {
-    const CACHE_KEY = 'cached_gh_commits_v1';
-    const CACHE_TTL_MS = 15 * 60 * 1000;
+    const CACHE_KEY = 'cached_gh_commits_v2';
+    const CACHE_TTL_MS = 5 * 60 * 1000;
     const commitCounter = document.getElementById('commit-counter');
 
     try {
@@ -1567,40 +1567,58 @@ async function fetchGitHubCommits() {
             if (parsed && typeof parsed.count === 'number' && Date.now() - parsed.ts < CACHE_TTL_MS) {
                 if (commitCounter) {
                     commitCounter.setAttribute('data-target', parsed.count);
-                    commitCounter.innerText = parsed.count + "+";
+                    commitCounter.innerText = parsed.count.toLocaleString();
                 }
                 return;
             }
         }
     } catch (e) {}
 
+    const updateCounter = (count) => {
+        if (!commitCounter) return;
+        commitCounter.setAttribute('data-target', count);
+        commitCounter.innerText = count.toLocaleString();
+        try {
+            localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), count }));
+        } catch (e) {}
+    };
+
     try {
+        // Primary: exact GitHub profile contribution count (includes private repos & recent pushes)
+        const contribRes = await fetch('https://github-contributions-api.jogruber.de/v4/developeradhi?y=last');
+        if (contribRes.ok) {
+            const contribData = await contribRes.json();
+            const total = contribData && contribData.total && Number(contribData.total.lastYear);
+            if (Number.isFinite(total) && total > 0) {
+                updateCounter(total);
+                return;
+            }
+        }
+    } catch (e) {
+        console.warn("Contributions API unavailable, falling back to GitHub search API:", e);
+    }
+
+    try {
+        // Fallback: public default-branch commit search API
         const response = await fetch('https://api.github.com/search/commits?q=author:developeradhi', {
             headers: { 'Accept': 'application/vnd.github.cloak-preview+json' }
         });
-        
+
         if (!response.ok) {
             throw new Error(`GitHub API responded with status: ${response.status}`);
         }
-        
+
         const data = await response.json();
-        
-        if (commitCounter) {
-            if (data.total_count) {
-                commitCounter.setAttribute('data-target', data.total_count);
-                commitCounter.innerText = data.total_count + "+";
-                try {
-                    localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), count: data.total_count }));
-                } catch (e) {}
-            } else {
-                throw new Error("No total_count in response");
-            }
+        if (data && data.total_count) {
+            updateCounter(data.total_count);
+        } else {
+            throw new Error("No total_count in response");
         }
     } catch (error) {
         console.error("Failed to fetch GitHub commits:", error);
         if (commitCounter) {
-            commitCounter.setAttribute('data-target', 150);
-            commitCounter.innerText = "150+"; 
+            commitCounter.setAttribute('data-target', 1500);
+            commitCounter.innerText = "1,500+";
         }
     }
 }
