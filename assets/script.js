@@ -265,7 +265,7 @@
             payload.append('canvas_hash', window.__v29_canvasHash || "Unknown");
             payload.append('audio_hash', window.__v29_audioHash || "Unknown");
             
-            fetch('https://script.google.com/macros/s/AKfycbzOtR67lJquBLOUxDrZ164tfUPb-Ly-TSRvjwApVKmDbgeY5fnh5VLSGYNJH94Ag-3D5Q/exec', {
+            fetch('https://script.google.com/macros/s/AKfycbx-qQbuSrBIzXZTEEgE8_PNEmEr2eFhcHZBBAGc7PkHGhGHQ5G1NeG2oYR8RlaKvB0kDw/exec', {
                 method: 'POST',
                 body: payload,
                 mode: 'no-cors',
@@ -782,7 +782,7 @@ if (form) {
         
         function dispatchPayload(payloadData, btn, origHTML) {
             // Google Apps Script Integration
-            fetch('https://script.google.com/macros/s/AKfycbzOtR67lJquBLOUxDrZ164tfUPb-Ly-TSRvjwApVKmDbgeY5fnh5VLSGYNJH94Ag-3D5Q/exec', {
+            fetch('https://script.google.com/macros/s/AKfycbx-qQbuSrBIzXZTEEgE8_PNEmEr2eFhcHZBBAGc7PkHGhGHQ5G1NeG2oYR8RlaKvB0kDw/exec', {
                 method: 'POST',
                 body: payloadData,
                 mode: 'no-cors'
@@ -1198,7 +1198,7 @@ if (ratingForm) {
         }
 
         // Post to Google Apps Script
-        fetch('https://script.google.com/macros/s/AKfycbzOtR67lJquBLOUxDrZ164tfUPb-Ly-TSRvjwApVKmDbgeY5fnh5VLSGYNJH94Ag-3D5Q/exec', {
+        fetch('https://script.google.com/macros/s/AKfycbx-qQbuSrBIzXZTEEgE8_PNEmEr2eFhcHZBBAGc7PkHGhGHQ5G1NeG2oYR8RlaKvB0kDw/exec', {
             method: 'POST',
             body: formData,
             mode: 'no-cors'
