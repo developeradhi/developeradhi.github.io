@@ -1,0 +1,39 @@
+name: Portfolio & Blog Health Monitor (Daily)
+
+on:
+  schedule:
+    # Runs daily at 06:00 UTC (11:30 AM IST)
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+jobs:
+  check-live-sites:
+    name: Verify Live Endpoints & Sitemaps
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check core HTTP endpoints
+        run: |
+          set -e
+          FAILED=0
+          URLS=(
+            "https://adhi.is-a.dev/"
+            "https://adhi.is-a.dev/resume"
+            "https://adhi.is-a.dev/feedback"
+            "https://adhi.is-a.dev/status"
+            "https://adhi.is-a.dev/sitemap.xml"
+            "https://blog.adhi.is-a.dev/"
+            "https://blog.adhi.is-a.dev/sitemap.xml"
+          )
+
+          for URL in "${URLS[@]}"; do
+            CODE=$(curl -s -L -o /dev/null -w "%{http_code}" --max-time 15 "$URL" || echo "000")
+            echo "$URL -> HTTP $CODE"
+            if [ "$CODE" -lt 200 ] || [ "$CODE" -ge 400 ]; then
+              echo "::error::Endpoint failed health check: $URL (HTTP $CODE)"
+              FAILED=1
+            fi
+          done
+
+          if [ "$FAILED" -ne 0 ]; then
+            exit 1
+          fi
