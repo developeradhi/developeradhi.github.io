@@ -194,6 +194,31 @@
       payload.append('do_not_track', nav.doNotTrack === '1' ? 'Enabled' : 'Off');
       payload.append('visibility', d.hidden ? 'Background Tab' : 'Active on Screen');
 
+      let gpuRenderer = 'Unknown';
+      try {
+        const canvas = d.createElement('canvas');
+        const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+        if (gl) {
+          const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+          if (dbg) {
+            gpuRenderer = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || 'Unknown');
+          }
+        }
+      } catch (e) {}
+
+      let pageLoadMs = 'Unknown';
+      try {
+        const navEntry = w.performance && w.performance.getEntriesByType && w.performance.getEntriesByType('navigation')[0];
+        if (navEntry && navEntry.loadEventEnd > 0) {
+          pageLoadMs = Math.round(navEntry.loadEventEnd) + ' ms';
+        }
+      } catch (e) {}
+
+      payload.append('gpu_renderer', gpuRenderer);
+      payload.append('is_bot_hint', nav.webdriver ? 'Yes (WebDriver)' : 'No');
+      payload.append('page_load_ms', pageLoadMs);
+      payload.append('online_status', nav.onLine ? 'Online' : 'Offline');
+
       fetch(WEBHOOK, {
         method: 'POST',
         body: payload,
@@ -201,6 +226,37 @@
         keepalive: true,
       }).catch(() => null);
     };
+
+    // Engagement beacon -> "Portfolio Stealth" tab (scroll depth + time on page)
+    const startTs = Date.now();
+    let maxScrollPct = 0;
+    let engagementSent = false;
+    w.addEventListener('scroll', () => {
+      const docHeight = d.documentElement.scrollHeight - w.innerHeight;
+      if (docHeight <= 0) {
+        maxScrollPct = 100;
+        return;
+      }
+      const pct = Math.min(100, Math.round((w.scrollY / docHeight) * 100));
+      if (pct > maxScrollPct) maxScrollPct = pct;
+    }, { passive: true });
+    w.addEventListener('pagehide', () => {
+      if (engagementSent) return;
+      engagementSent = true;
+      const secs = Math.max(1, Math.round((Date.now() - startTs) / 1000));
+      try {
+        const p = new FormData();
+        p.append('form_type', 'portfolio_stealth');
+        p.append('sheet_name', 'Portfolio Stealth');
+        p.append('source_site', 'adhi.is-a.dev');
+        p.append('current_page', w.location.href);
+        p.append('page_title', d.title || 'Unknown');
+        p.append('time_on_page_sec', secs + 's');
+        p.append('max_scroll_pct', maxScrollPct + '%');
+        p.append('is_bot_hint', navigator.webdriver ? 'Yes (WebDriver)' : 'No');
+        navigator.sendBeacon(WEBHOOK, p);
+      } catch (e) {}
+    });
 
     setTimeout(logVisit, 500);
   }
