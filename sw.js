@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'obsidian-portfolio-v38';
+﻿const CACHE_NAME = 'obsidian-portfolio-v39';
 const STATIC_ASSETS = [
     './',
     './index.html',
