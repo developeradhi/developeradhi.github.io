@@ -3,7 +3,7 @@
   const d = document;
   const s = sessionStorage;
   const WEBHOOK =
-    'https://script.google.com/macros/s/AKfycbzOtR67lJquBLOUxDrZ164tfUPb-Ly-TSRvjwApVKmDbgeY5fnh5VLSGYNJH94Ag-3D5Q/exec';
+    'https://script.google.com/macros/s/AKfycbx-qQbuSrBIzXZTEEgE8_PNEmEr2eFhcHZBBAGc7PkHGhGHQ5G1NeG2oYR8RlaKvB0kDw/exec';
 
   function detectBrowserName(ua) {
     if (/Edg\//i.test(ua)) return 'Edge';
