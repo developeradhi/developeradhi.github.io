@@ -36,6 +36,10 @@
             box-shadow: 0 0 25px rgba(16, 185, 129, 0.15);
             transition: all 0.3s ease;
         }
+        .system-overall.degraded .pulse-dot {
+            background: #f59e0b;
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.8);
+        }
         .system-overall.degraded {
             background: rgba(245, 158, 11, 0.1);
             border-color: rgba(245, 158, 11, 0.4);
@@ -307,7 +311,15 @@
                 bannerText.innerText = 'All Production Systems Operational (100% Uptime)';
             } else if (hasMaintenance) {
                 banner.className = 'system-overall degraded';
-                bannerText.innerText = 'Scheduled Maintenance in Progress';
+                const pM = maintFlags.is_maintenance_mode;
+                const bM = maintFlags.blog_maintenance_mode;
+                if (pM && bM) {
+                    bannerText.innerText = 'Portfolio & Blog Maintenance in Progress';
+                } else if (pM) {
+                    bannerText.innerText = 'Portfolio Maintenance in Progress';
+                } else {
+                    bannerText.innerText = 'Blog Maintenance in Progress';
+                }
             } else {
                 banner.className = 'system-overall degraded';
                 bannerText.innerText = 'Partial Degraded Performance Detected';
