@@ -173,12 +173,14 @@
                 name: 'Portfolio Edge', 
                 endpoint: 'https://adhi.is-a.dev', 
                 checkUrl: 'https://adhi.is-a.dev/robots.txt',
+                maintenanceKey: 'is_maintenance_mode',
                 type: 'direct'
             },
             { 
                 name: 'Engineering Journal & Content Node', 
                 endpoint: 'https://blog.adhi.is-a.dev', 
                 checkUrl: 'https://blog.adhi.is-a.dev/robots.txt',
+                maintenanceKey: 'blog_maintenance_mode',
                 type: 'no-cors'
             },
             { 
@@ -205,8 +207,27 @@
         async function auditServices() {
             const container = document.getElementById('services');
             container.innerHTML = '';
-            
+
+            // Read live maintenance flags from Supabase so locked sites are NOT reported as OPERATIONAL
+            let maintFlags = { is_maintenance_mode: false, blog_maintenance_mode: false };
+            if (supabaseClient) {
+                try {
+                    const { data } = await supabaseClient
+                        .from('site_settings')
+                        .select('is_maintenance_mode, blog_maintenance_mode')
+                        .eq('id', 1)
+                        .single();
+                    if (data) {
+                        maintFlags = {
+                            is_maintenance_mode: Boolean(data.is_maintenance_mode),
+                            blog_maintenance_mode: Boolean(data.blog_maintenance_mode),
+                        };
+                    }
+                } catch {}
+            }
+
             let allOperational = true;
+            let hasMaintenance = false;
             let checksCompleted = 0;
 
             for (const service of services) {
@@ -248,7 +269,13 @@
                     clearTimeout(timeoutId);
                     const latency = Math.round(performance.now() - start);
 
-                    if (service.type === 'no-cors' || res.ok) {
+                    if (service.maintenanceKey && maintFlags[service.maintenanceKey]) {
+                        hasMaintenance = true;
+                        allOperational = false;
+                        latencyEl.innerText = `Maintenance active (origin ${latency}ms)`;
+                        badgeEl.className = 'status-badge status-checking';
+                        badgeEl.innerText = 'MAINTENANCE';
+                    } else if (service.type === 'no-cors' || res.ok) {
                         latencyEl.innerText = `${latency}ms`;
                         badgeEl.className = 'status-badge status-up';
                         badgeEl.innerText = 'OPERATIONAL';
@@ -258,9 +285,16 @@
                 } catch (err) {
                     clearTimeout(timeoutId);
                     allOperational = false;
-                    latencyEl.innerText = 'Timeout / Unreachable';
-                    badgeEl.className = 'status-badge status-down';
-                    badgeEl.innerText = 'OFFLINE';
+                    if (service.maintenanceKey && maintFlags[service.maintenanceKey]) {
+                        hasMaintenance = true;
+                        latencyEl.innerText = 'Maintenance active';
+                        badgeEl.className = 'status-badge status-checking';
+                        badgeEl.innerText = 'MAINTENANCE';
+                    } else {
+                        latencyEl.innerText = 'Timeout / Unreachable';
+                        badgeEl.className = 'status-badge status-down';
+                        badgeEl.innerText = 'OFFLINE';
+                    }
                 }
 
                 checksCompleted++;
@@ -271,6 +305,9 @@
             if (allOperational) {
                 banner.className = 'system-overall';
                 bannerText.innerText = 'All Production Systems Operational (100% Uptime)';
+            } else if (hasMaintenance) {
+                banner.className = 'system-overall degraded';
+                bannerText.innerText = 'Scheduled Maintenance in Progress';
             } else {
                 banner.className = 'system-overall degraded';
                 bannerText.innerText = 'Partial Degraded Performance Detected';
