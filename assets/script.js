@@ -287,7 +287,6 @@ if (typeof feather !== 'undefined') feather.replace();
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then(reg => {
-            console.log('[SYS] Invisible Network Online. Scope:', reg.scope);
             // Trigger 4-hour keep-alive heartbeat while tab is active
             if (reg.active) reg.active.postMessage('PING_DB');
             setInterval(() => {
@@ -295,9 +294,7 @@ if ('serviceWorker' in navigator) {
                     navigator.serviceWorker.controller.postMessage('PING_DB');
                 }
             }, 4 * 60 * 60 * 1000);
-        }).catch(err => {
-            console.log('[SYS] Invisible Network Failed:', err);
-        });
+        }).catch(() => {});
     });
 }
 
