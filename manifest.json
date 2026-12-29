@@ -1,0 +1,24 @@
+{
+  "name": "Adarsh B A — Engineering Portfolio",
+  "short_name": "Adarsh B A",
+  "description": "Full-Stack Software Engineer building scalable ERP systems, POS platforms, and modern web applications.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#070709",
+  "theme_color": "#070709",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/assets/logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
