@@ -1,8 +1,7 @@
-﻿const CACHE_NAME = 'obsidian-portfolio-v42';
+﻿const CACHE_NAME = 'obsidian-portfolio-v43';
 const STATIC_ASSETS = [
     './',
     './index.html',
-    './manifest.json',
     './assets/style.css',
     './assets/script.js',
     './assets/core-metrics.js',
