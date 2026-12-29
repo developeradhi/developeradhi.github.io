@@ -100,19 +100,19 @@
 
         <div class="system-overall" id="system-overall-banner">
             <span class="pulse-dot"></span>
-            <span id="system-overall-text">Auditing Infrastructure Services...</span>
+            <span id="system-overall-text">Checking live services...</span>
         </div>
 
-        <!-- Infrastructure Maintenance State -->
+        <!-- Maintenance Mode Status -->
         <div class="service-item" style="border-color: rgba(99, 102, 241, 0.3); background: rgba(99, 102, 241, 0.05); margin-bottom: 16px;">
             <div>
                 <div class="service-name" style="color: #a5b4fc;">
-                    <i data-feather="shield"></i> Infrastructure Shield Status
+                    <i data-feather="shield"></i> Maintenance Status
                 </div>
-                <div class="service-endpoint" id="maintenance-mode-details">Querying Supabase site_settings...</div>
+                <div class="service-endpoint" id="maintenance-mode-details">Checking site availability...</div>
             </div>
             <div class="service-metrics">
-                <span class="status-badge status-up" id="maintenance-badge">STANDBY</span>
+                <span class="status-badge status-up" id="maintenance-badge">CHECKING</span>
             </div>
         </div>
         
@@ -120,15 +120,15 @@
         <div class="service-item" style="border-color: rgba(16, 185, 129, 0.3); background: rgba(16, 185, 129, 0.04); margin-bottom: 16px;">
             <div style="display: flex; flex-direction: column;">
                 <div class="service-name" style="color: #34d399;">
-                    <span class="pulse-dot"></span> Active Mesh Nodes
+                    <span class="pulse-dot"></span> Live Visitors
                 </div>
                 <div id="presence-list" style="margin-top: 6px; font-family: 'Fira Code', monospace; font-size: 0.8rem; color: #94a3b8;">
-                    Establishing encrypted uplink...
+                    Connecting...
                 </div>
             </div>
             <div class="service-metrics">
                 <span id="presence-count" style="font-size: 1.8rem; color: #34d399; font-weight: 800; line-height: 1;">1</span>
-                <span class="status-badge status-up">ACTIVE</span>
+                <span class="status-badge status-up">ONLINE</span>
             </div>
         </div>
 
@@ -136,7 +136,7 @@
         <div class="service-item" style="border-color: rgba(14, 165, 233, 0.3); background: rgba(14, 165, 233, 0.04); margin-bottom: 24px;">
             <div style="display: flex; flex-direction: column;">
                 <div class="service-name" style="color: #38bdf8;">
-                    <i data-feather="activity"></i> Cumulative Network Traffic
+                    <i data-feather="activity"></i> Total Page Views
                 </div>
                 <div style="margin-top: 6px; font-family: 'Fira Code', monospace; font-size: 0.8rem; color: #94a3b8;">
                     Session visits recorded: <strong id="personal-visits-count" style="color: #38bdf8;">1</strong>
@@ -326,13 +326,13 @@
                     const badgeEl = document.getElementById('maintenance-badge');
 
                     if (!pM && !bM) {
-                        detailsEl.innerText = 'Portfolio: Public Online | Journal: Public Online';
+                        detailsEl.innerText = 'Portfolio: Online | Blog: Online';
                         badgeEl.className = 'status-badge status-up';
-                        badgeEl.innerText = 'ALL PUBLIC';
+                        badgeEl.innerText = 'ALL LIVE';
                     } else {
-                        detailsEl.innerText = `Portfolio: ${pM ? 'LOCKED (Maintenance)' : 'PUBLIC'} | Journal: ${bM ? 'LOCKED' : 'PUBLIC'}`;
+                        detailsEl.innerText = `Portfolio: ${pM ? 'Under Maintenance' : 'Online'} | Blog: ${bM ? 'Under Maintenance' : 'Online'}`;
                         badgeEl.className = 'status-badge status-checking';
-                        badgeEl.innerText = 'SHIELD ACTIVE';
+                        badgeEl.innerText = 'MAINTENANCE ACTIVE';
                     }
                 }
             } catch (e) {
@@ -360,9 +360,9 @@
                     state[key].forEach((viewer) => {
                         total++;
                         if (viewer.city && viewer.city !== 'Unknown') {
-                            locations.push(`• Node: ${viewer.city}, ${viewer.country || 'IN'}`);
+                            locations.push(`• ${viewer.city}, ${viewer.country || 'IN'}`);
                         } else {
-                            locations.push(`• Encrypted Telemetry Client`);
+                            locations.push(`• Anonymous visitor`);
                         }
                     });
                 }
@@ -372,7 +372,7 @@
 
                 const listEl = document.getElementById('presence-list');
                 if (listEl) {
-                    listEl.innerHTML = locations.slice(0, 4).join('<br>') || '• Encrypted Telemetry Client Active';
+                    listEl.innerHTML = locations.slice(0, 4).join('<br>') || '• Anonymous visitor active';
                 }
             });
 
