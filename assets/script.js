@@ -2041,3 +2041,23 @@ if (document.readyState === 'loading') {
 } else {
     initLiveGitHubProjects();
 }
+
+// Accessible magnetic button micro-interaction (disabled when prefers-reduced-motion is set)
+(function initMagneticButtons() {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!window.matchMedia || !window.matchMedia('(pointer: fine)').matches) return;
+    const targets = document.querySelectorAll('.btn-primary, .nav-btn');
+    targets.forEach((btn) => {
+        btn.addEventListener('mousemove', (e) => {
+            const rect = btn.getBoundingClientRect();
+            const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.12;
+            const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.12;
+            const cx = Math.max(-4, Math.min(4, dx));
+            const cy = Math.max(-4, Math.min(4, dy));
+            btn.style.transform = `translate(${cx.toFixed(1)}px, ${cy.toFixed(1)}px)`;
+        });
+        btn.addEventListener('mouseleave', () => {
+            btn.style.transform = '';
+        });
+    });
+})();
