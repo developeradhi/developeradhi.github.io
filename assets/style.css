@@ -2874,5 +2874,39 @@ html, body, .glass, .navbar, .skills-card, .project-card, .featured-project-card
     border-radius: var(--border-radius);
 }
 
+/* ==========================================================================
+   ACCESSIBLE UI MICRO-INTERACTIONS (reduced-motion aware)
+   ========================================================================== */
+.ui-btn-press,
+.btn-primary,
+.btn-secondary,
+.nav-btn {
+    transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+                background-color 200ms ease,
+                border-color 200ms ease,
+                color 200ms ease,
+                box-shadow 200ms ease;
+}
+.btn-primary:active,
+.btn-secondary:active,
+.nav-btn:active,
+.filter-btn:active,
+.theme-btn:active {
+    transform: scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+    .featured-project-card,
+    .project-card {
+        transform: none !important;
+    }
+}
+
 
 
