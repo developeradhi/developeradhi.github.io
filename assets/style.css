@@ -2908,5 +2908,114 @@ html, body, .glass, .navbar, .skills-card, .project-card, .featured-project-card
     }
 }
 
+/* 11. Growing card */
+.ui-growing-card,
+.badge-card:hover {
+    transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
+                border-color 200ms ease,
+                box-shadow 240ms ease;
+}
+.ui-growing-card:hover {
+    transform: scale(1.015);
+}
+
+/* 12. Shrinking headline */
+.ui-shrinking-headline {
+    transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    transform-origin: left center;
+}
+.ui-shrinking-headline.is-compact {
+    transform: scale(0.88);
+}
+
+/* 13. Drawn underline */
+.nav-link,
+.ui-drawn-underline {
+    position: relative;
+}
+.nav-link::after,
+.ui-drawn-underline::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    width: 100%;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.nav-link:hover::after,
+.nav-link:focus-visible::after,
+.ui-drawn-underline:hover::after,
+.ui-drawn-underline:focus-visible::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+}
+
+/* 14. Button to tick */
+.ui-btn-tick {
+    transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1),
+                background-color 200ms ease,
+                color 200ms ease;
+}
+
+/* 15. Gallery stretch */
+.ui-gallery-stretch {
+    transition: flex-grow 320ms cubic-bezier(0.16, 1, 0.3, 1),
+                transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.ui-gallery-stretch:hover {
+    flex-grow: 1.15;
+}
+
+/* 16. Soft shake */
+@keyframes uiSoftShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-4px); }
+    40% { transform: translateX(4px); }
+    60% { transform: translateX(-2px); }
+    80% { transform: translateX(2px); }
+}
+.ui-soft-shake {
+    animation: uiSoftShake 320ms ease;
+}
+
+/* 17. Tab glide */
+.ui-tab-glide {
+    transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
+                width 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 18. Grey shapes */
+@keyframes uiGreyShapePulse {
+    0%, 100% { opacity: 0.45; }
+    50% { opacity: 0.85; }
+}
+.ui-grey-shape {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    animation: uiGreyShapePulse 1.5s ease-in-out infinite;
+}
+
+/* 19. Page slide */
+@keyframes uiPageSlide {
+    from { opacity: 0; transform: translateX(12px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+.ui-page-slide {
+    animation: uiPageSlide 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* 20. Curtain reveal */
+@keyframes uiCurtain {
+    from { clip-path: inset(0 0 100% 0); }
+    to { clip-path: inset(0 0 0 0); }
+}
+.ui-curtain {
+    animation: uiCurtain 380ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 
 
