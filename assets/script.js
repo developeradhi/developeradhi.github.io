@@ -2078,3 +2078,109 @@ if (document.readyState === 'loading') {
         });
     });
 })();
+
+// Interactive GitHub Contributions Explorer (year selector + monthly bar breakdown)
+async function initInteractiveContributions() {
+    const tabsEl = document.getElementById('contrib-year-tabs');
+    const barsEl = document.getElementById('contrib-bars');
+    const totalEl = document.getElementById('contrib-active-total');
+    const labelEl = document.getElementById('contrib-active-label');
+    const hoverEl = document.getElementById('contrib-hover-info');
+    if (!tabsEl || !barsEl || !totalEl || !labelEl) return;
+
+    const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const CACHE_KEY = 'cached_gh_contrib_full_v1';
+    const CACHE_TTL_MS = 5 * 60 * 1000;
+
+    let contribData = null;
+    try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.data && Date.now() - parsed.ts < CACHE_TTL_MS) {
+                contribData = parsed.data;
+            }
+        }
+    } catch {}
+
+    if (!contribData) {
+        try {
+            const res = await fetch('https://github-contributions-api.jogruber.de/v4/developeradhi');
+            if (!res.ok) return;
+            contribData = await res.json();
+            try {
+                localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: contribData }));
+            } catch {}
+        } catch {
+            return;
+        }
+    }
+
+    const totals = (contribData && contribData.total) || {};
+    const days = Array.isArray(contribData && contribData.contributions) ? contribData.contributions : [];
+    const years = Object.keys(totals)
+        .filter((y) => Number(totals[y]) > 0)
+        .sort((a, b) => Number(b) - Number(a))
+        .slice(0, 4);
+    const allTotal = Object.values(totals).reduce((sum, n) => sum + (Number(n) || 0), 0);
+
+    const renderView = (selected) => {
+        Array.from(tabsEl.querySelectorAll('.contrib-tab')).forEach((btn) => {
+            const isActive = btn.dataset.year === selected;
+            btn.classList.toggle('active', isActive);
+            btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        });
+
+        const counts = new Array(12).fill(0);
+        days.forEach((d) => {
+            if (!d || !d.date) return;
+            const year = d.date.slice(0, 4);
+            if (selected !== 'all' && year !== selected) return;
+            const monthIdx = parseInt(d.date.slice(5, 7), 10) - 1;
+            if (monthIdx >= 0 && monthIdx < 12) counts[monthIdx] += Number(d.count) || 0;
+        });
+
+        const activeTotal = selected === 'all' ? allTotal : Number(totals[selected] || 0);
+        totalEl.textContent = activeTotal.toLocaleString();
+        labelEl.textContent = selected === 'all' ? 'All-time contributions' : `Contributions in ${selected}`;
+        if (hoverEl) hoverEl.textContent = 'Hover a bar for monthly count';
+
+        const maxVal = Math.max(1, ...counts);
+        barsEl.innerHTML = counts
+            .map((val, idx) => {
+                const pct = Math.max(val > 0 ? 8 : 3, Math.round((val / maxVal) * 100));
+                const title = `${MONTHS[idx]}${selected === 'all' ? '' : ' ' + selected}: ${val.toLocaleString()} contributions`;
+                return `<div class="contrib-bar-col" title="${title}" data-month="${MONTHS[idx]}" data-count="${val}">
+                    <div class="contrib-bar" style="height:${pct}%;"></div>
+                    <span class="contrib-bar-label">${MONTHS[idx]}</span>
+                </div>`;
+            })
+            .join('');
+
+        Array.from(barsEl.querySelectorAll('.contrib-bar-col')).forEach((col) => {
+            col.addEventListener('mouseenter', () => {
+                if (!hoverEl) return;
+                const m = col.getAttribute('data-month');
+                const c = Number(col.getAttribute('data-count') || 0);
+                hoverEl.textContent = `${m}${selected === 'all' ? ' (all)' : ' ' + selected}: ${c.toLocaleString()}`;
+            });
+        });
+    };
+
+    const tabKeys = ['all', ...years];
+    tabsEl.innerHTML = tabKeys
+        .map((k) => `<button type="button" class="contrib-tab" role="tab" data-year="${k}">${k === 'all' ? 'All' : k}</button>`)
+        .join('');
+
+    Array.from(tabsEl.querySelectorAll('.contrib-tab')).forEach((btn) => {
+        btn.addEventListener('click', () => renderView(btn.dataset.year));
+    });
+
+    renderView('all');
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initInteractiveContributions);
+} else {
+    initInteractiveContributions();
+}
