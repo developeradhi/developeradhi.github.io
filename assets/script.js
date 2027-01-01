@@ -1551,43 +1551,50 @@ setTimeout(() => {
 }, 1500);
 
 
-// Automatically fetch live GitHub Contributions count (synced with GitHub profile, 5-min TTL cache)
+// Automatically fetch live GitHub Overall & This-Year Contributions count (5-min TTL cache)
 async function fetchGitHubCommits() {
-    const CACHE_KEY = 'cached_gh_commits_v2';
+    const CACHE_KEY = 'cached_gh_commits_v3';
     const CACHE_TTL_MS = 5 * 60 * 1000;
     const commitCounter = document.getElementById('commit-counter');
+
+    const applyCounter = (overall, thisYearCount, yearLabel) => {
+        if (!commitCounter) return;
+        commitCounter.setAttribute('data-target', overall);
+        commitCounter.innerText = overall.toLocaleString();
+        if (typeof thisYearCount === 'number' && yearLabel) {
+            commitCounter.setAttribute('title', `${overall.toLocaleString()} overall contributions · ${thisYearCount.toLocaleString()} in ${yearLabel}`);
+        }
+    };
 
     try {
         const raw = localStorage.getItem(CACHE_KEY);
         if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && typeof parsed.count === 'number' && Date.now() - parsed.ts < CACHE_TTL_MS) {
-                if (commitCounter) {
-                    commitCounter.setAttribute('data-target', parsed.count);
-                    commitCounter.innerText = parsed.count.toLocaleString();
-                }
+                applyCounter(parsed.count, parsed.thisYearCount, parsed.yearLabel);
                 return;
             }
         }
     } catch (e) {}
 
-    const updateCounter = (count) => {
-        if (!commitCounter) return;
-        commitCounter.setAttribute('data-target', count);
-        commitCounter.innerText = count.toLocaleString();
+    const updateCounter = (count, thisYearCount, yearLabel) => {
+        applyCounter(count, thisYearCount, yearLabel);
         try {
-            localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), count }));
+            localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), count, thisYearCount, yearLabel }));
         } catch (e) {}
     };
 
     try {
-        // Primary: exact GitHub profile contribution count (includes private repos & recent pushes)
-        const contribRes = await fetch('https://github-contributions-api.jogruber.de/v4/developeradhi?y=last');
+        // Primary: all-time GitHub contributions summed across every year
+        const contribRes = await fetch('https://github-contributions-api.jogruber.de/v4/developeradhi');
         if (contribRes.ok) {
             const contribData = await contribRes.json();
-            const total = contribData && contribData.total && Number(contribData.total.lastYear);
-            if (Number.isFinite(total) && total > 0) {
-                updateCounter(total);
+            const totals = (contribData && contribData.total) || {};
+            const overall = Object.values(totals).reduce((sum, n) => sum + (Number(n) || 0), 0);
+            const currentYear = String(new Date().getFullYear());
+            const thisYearCount = Number(totals[currentYear] || 0);
+            if (Number.isFinite(overall) && overall > 0) {
+                updateCounter(overall, thisYearCount, currentYear);
                 return;
             }
         }
@@ -1614,8 +1621,8 @@ async function fetchGitHubCommits() {
     } catch (error) {
         console.error("Failed to fetch GitHub commits:", error);
         if (commitCounter) {
-            commitCounter.setAttribute('data-target', 1500);
-            commitCounter.innerText = "1,500+";
+            commitCounter.setAttribute('data-target', 2026);
+            commitCounter.innerText = "2,026+";
         }
     }
 }
