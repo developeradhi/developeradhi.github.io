@@ -2984,6 +2984,98 @@ html, body, .glass, .navbar, .skills-card, .project-card, .featured-project-card
     transform: scale(0.94);
 }
 
+/* Interactive GitHub Contributions Explorer */
+.contrib-year-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.contrib-tab {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #a1a1aa;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    padding: 4px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: transform 140ms cubic-bezier(0.34, 1.56, 0.64, 1),
+                background-color 160ms ease,
+                color 160ms ease,
+                border-color 160ms ease;
+}
+.contrib-tab:hover {
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.25);
+}
+.contrib-tab:active {
+    transform: scale(0.94);
+}
+.contrib-tab.active {
+    background: #fff;
+    color: #09090b;
+    border-color: #fff;
+    font-weight: 700;
+}
+.contrib-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px;
+    margin: 12px 0 10px;
+}
+.contrib-total {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+}
+.contrib-label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: #a1a1aa;
+}
+.contrib-hover-info {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: #10b981;
+}
+.contrib-bars {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 6px;
+    align-items: end;
+    height: 82px;
+    padding: 8px 0 2px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.contrib-bar-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    height: 100%;
+    gap: 5px;
+    cursor: pointer;
+}
+.contrib-bar {
+    width: 100%;
+    min-height: 3px;
+    background: rgba(255, 255, 255, 0.22);
+    border-radius: 3px 3px 0 0;
+    transition: height 260ms cubic-bezier(0.16, 1, 0.3, 1),
+                background-color 160ms ease;
+}
+.contrib-bar-col:hover .contrib-bar {
+    background: #10b981;
+}
+.contrib-bar-label {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    color: #71717a;
+}
+
 /* 14. Button to tick */
 .ui-btn-tick {
     transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1),
