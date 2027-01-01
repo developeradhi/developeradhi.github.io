@@ -270,6 +270,7 @@
         </div>
 
         <div class="download-timestamp" id="dl-timestamp"></div>
+        <div class="download-timestamp" id="gh-live-stats" style="margin-top: 2pt;">GitHub: 56 Public Repos &nbsp;|&nbsp; 2,026 Overall Contributions (2,004 in 2026 &middot; 1 in 2027)</div>
 
         <!-- PROFESSIONAL SUMMARY -->
         <div class="section-heading">Professional Summary</div>
@@ -337,8 +338,16 @@
         </div>
 
         <!-- CERTIFICATIONS -->
-        <div class="section-heading">Certifications</div>
+        <div class="section-heading">Certifications (19 Verified)</div>
         <ul class="two-column-list">
+            <li>AWS Certified Cloud Practitioner &mdash; AWS (Jul 2026)</li>
+            <li>Fundamentals of ML &amp; AI &mdash; AWS (Jul 2026)</li>
+            <li>Job Roles in Cloud &mdash; AWS (Jul 2026)</li>
+            <li>Intro to Generative AI &mdash; AWS (Jul 2026)</li>
+            <li>Gemini Enterprise Application &mdash; Google (Jun 2026)</li>
+            <li>AI Foundation Certification &mdash; Infosys Springboard (Jun 2026)</li>
+            <li>WebForge Smart Campus Webathon &mdash; IEEE (Jun 2026)</li>
+            <li>Web Hackathon Participation &mdash; Alpha Connects (Jun 2026)</li>
             <li>Intro to NLP &mdash; Infosys Springboard (May 2026)</li>
             <li>Intro to Deep Learning &mdash; Infosys Springboard (May 2026)</li>
             <li>Intro to AI &mdash; Infosys Springboard (May 2026)</li>
@@ -396,28 +405,41 @@
 
         <div class="entry-block">
             <div class="entry-header">
-                <span class="entry-title">Personal Portfolio &mdash; adhi.is-a.dev</span>
+                <span class="entry-title">Engineering Journal &amp; Nexus OS CMS</span>
                 <span class="entry-date">
-                    <a href="https://bit.ly/4gYtWdZ" target="_blank" rel="noopener noreferrer">Live</a> &nbsp;|&nbsp; 
-                    <a href="https://github.com/developeradhi/adarsh-ui" target="_blank" rel="noopener noreferrer">GitHub</a>
+                    <a href="https://blog.adhi.is-a.dev" target="_blank" rel="noopener noreferrer">Live</a> &nbsp;|&nbsp;
+                    <a href="https://github.com/developeradhi/blog" target="_blank" rel="noopener noreferrer">GitHub</a>
                 </span>
             </div>
-            <p class="tech-line">Technologies: HTML5, CSS3, Vanilla JavaScript, GitHub Pages</p>
+            <p class="tech-line">Technologies: Next.js 16, React, TypeScript, Supabase (PostgreSQL + RLS), TOTP 2FA, RSS</p>
             <ul>
-                <li>Developed a high-performance portfolio with glassmorphism UI, custom CSS animations, and dynamic routing.</li>
-                <li>Configured custom DNS mapping, automated deployments via GitHub Actions, and Zoho Mail MX integrations.</li>
-                <li>Integrated Google Analytics event tracking to monitor professional engagement and resume downloads.</li>
-                <li>Built with SEO best practices including structured meta tags, sitemap.xml, and robots.txt.</li>
+                <li>Built a statically exported engineering blog with dynamic RSS 2.0 (<code>/feed.xml</code>), sitemap, KaTeX math, and per-post view/dwell-time analytics.</li>
+                <li>Developed Nexus OS, a no-index admin CMS featuring TOTP 2FA (AAL2), idle auto-lock, brute-force cooldown, post scheduling, slug renaming, and live maintenance controls.</li>
+            </ul>
+        </div>
+
+        <div class="entry-block">
+            <div class="entry-header">
+                <span class="entry-title">Personal Portfolio &mdash; adhi.is-a.dev</span>
+                <span class="entry-date">
+                    <a href="https://adhi.is-a.dev" target="_blank" rel="noopener noreferrer">Live</a> &nbsp;|&nbsp;
+                    <a href="https://github.com/developeradhi/developeradhi.github.io" target="_blank" rel="noopener noreferrer">GitHub</a>
+                </span>
+            </div>
+            <p class="tech-line">Technologies: HTML5, CSS3, Vanilla JavaScript, GitHub Actions, GA4, Google Sheets</p>
+            <ul>
+                <li>Built an obsidian-themed portfolio with live GitHub API syncing, accessible reduced-motion micro-interactions, and a real-time system status monitor (<code>/status</code>).</li>
+                <li>Automated daily health-check workflows via GitHub Actions and integrated unified GA4 + Google Sheets visitor analytics across Portfolio and Blog.</li>
             </ul>
         </div>
 
         <!-- ACHIEVEMENTS -->
         <div class="section-heading">Achievements</div>
         <ul class="two-column-list">
+            <li>Surpassed 2,026 overall GitHub contributions (2,004 in 2026) across 56 public repositories.</li>
             <li>Selected for Google Developer Program Premium membership with 9 verified developer badges (Feb 2026).</li>
-            <li>Earned Gemini Enterprise Agent Ready, Firebase Studio Developer, and Google Cloud Innovator badges.</li>
+            <li>Earned AWS Cloud Practitioner, Gemini Enterprise Application, and Google Cloud Innovator credentials.</li>
             <li>Recognized as Google Maps Platform Innovator, Android Studio User, and GDG Discovery member.</li>
-            <li>Active member of Google Cloud &amp; NVIDIA Community with open-source contributions on GitHub.</li>
             <li>Scored 87.36% in SSLC (State Board) examinations.</li>
         </ul>
 
@@ -466,6 +488,29 @@
         const formatted = today.toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' });
         const declDate = document.getElementById('decl-date');
         if (declDate) declDate.textContent = formatted;
+
+        // Live-sync GitHub stats into the resume header
+        (async function syncResumeGitHubStats() {
+            const el = document.getElementById('gh-live-stats');
+            if (!el) return;
+            try {
+                const [userRes, contribRes] = await Promise.all([
+                    fetch('https://api.github.com/users/developeradhi'),
+                    fetch('https://github-contributions-api.jogruber.de/v4/developeradhi'),
+                ]);
+                if (!userRes.ok || !contribRes.ok) return;
+                const user = await userRes.json();
+                const contrib = await contribRes.json();
+                const totals = (contrib && contrib.total) || {};
+                const overall = Object.values(totals).reduce((sum, n) => sum + (Number(n) || 0), 0);
+                const thisYear = new Date().getFullYear();
+                const thisYearCount = Number(totals[String(thisYear)] || 0);
+                const repos = Number(user.public_repos || 0);
+                if (overall > 0 && repos > 0) {
+                    el.textContent = `GitHub: ${repos.toLocaleString()} Public Repos | ${overall.toLocaleString()} Overall Contributions (${thisYearCount.toLocaleString()} in ${thisYear})`;
+                }
+            } catch {}
+        })();
 
         // Stamp the download timestamp at the top of the resume
         const ts = document.getElementById('dl-timestamp');
