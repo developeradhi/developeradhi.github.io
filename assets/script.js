@@ -1557,12 +1557,19 @@ async function fetchGitHubCommits() {
     const CACHE_TTL_MS = 5 * 60 * 1000;
     const commitCounter = document.getElementById('commit-counter');
 
-    const applyCounter = (overall, thisYearCount, yearLabel) => {
+    const applyCounter = (overall, thisYearCount, yearLabel, prevYearCount, prevYearLabel) => {
         if (!commitCounter) return;
         commitCounter.setAttribute('data-target', overall);
         commitCounter.innerText = overall.toLocaleString();
+        const breakdownEl = document.getElementById('commit-breakdown');
         if (typeof thisYearCount === 'number' && yearLabel) {
-            commitCounter.setAttribute('title', `${overall.toLocaleString()} overall contributions · ${thisYearCount.toLocaleString()} in ${yearLabel}`);
+            const parts = [`${thisYearCount.toLocaleString()} in ${yearLabel}`];
+            if (typeof prevYearCount === 'number' && prevYearLabel) {
+                parts.push(`${prevYearCount.toLocaleString()} in ${prevYearLabel}`);
+            }
+            const label = parts.join(' · ');
+            commitCounter.setAttribute('title', `${overall.toLocaleString()} overall · ${label}`);
+            if (breakdownEl) breakdownEl.textContent = label;
         }
     };
 
@@ -1571,16 +1578,16 @@ async function fetchGitHubCommits() {
         if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && typeof parsed.count === 'number' && Date.now() - parsed.ts < CACHE_TTL_MS) {
-                applyCounter(parsed.count, parsed.thisYearCount, parsed.yearLabel);
+                applyCounter(parsed.count, parsed.thisYearCount, parsed.yearLabel, parsed.prevYearCount, parsed.prevYearLabel);
                 return;
             }
         }
     } catch (e) {}
 
-    const updateCounter = (count, thisYearCount, yearLabel) => {
-        applyCounter(count, thisYearCount, yearLabel);
+    const updateCounter = (count, thisYearCount, yearLabel, prevYearCount, prevYearLabel) => {
+        applyCounter(count, thisYearCount, yearLabel, prevYearCount, prevYearLabel);
         try {
-            localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), count, thisYearCount, yearLabel }));
+            localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), count, thisYearCount, yearLabel, prevYearCount, prevYearLabel }));
         } catch (e) {}
     };
 
@@ -1591,10 +1598,13 @@ async function fetchGitHubCommits() {
             const contribData = await contribRes.json();
             const totals = (contribData && contribData.total) || {};
             const overall = Object.values(totals).reduce((sum, n) => sum + (Number(n) || 0), 0);
-            const currentYear = String(new Date().getFullYear());
+            const currentYearNum = new Date().getFullYear();
+            const currentYear = String(currentYearNum);
+            const prevYear = String(currentYearNum - 1);
             const thisYearCount = Number(totals[currentYear] || 0);
+            const prevYearCount = Number(totals[prevYear] || 0);
             if (Number.isFinite(overall) && overall > 0) {
-                updateCounter(overall, thisYearCount, currentYear);
+                updateCounter(overall, thisYearCount, currentYear, prevYearCount, prevYear);
                 return;
             }
         }
